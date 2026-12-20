@@ -90,5 +90,9 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           NOTES="docs/RELEASE_NOTES_v1.0.0.md"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Key-View $TAG — First Smoke Test" --notes-file "$NOTES"
-          gh release upload "$TAG" dist/Key-View-v1.0.0-win-x64.zip dist/SHA256SUMS.txt --clobber
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists (immutable releases cannot be overwritten) - nothing to upload."
+          else
+            gh release create "$TAG" --title "Key-View $TAG — First Smoke Test" --notes-file "$NOTES" \
+              dist/Key-View-v1.0.0-win-x64.zip dist/SHA256SUMS.txt
+          fi
