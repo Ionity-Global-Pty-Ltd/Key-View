@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KeyView.App/KeyView.App.csproj" />
+    <Project Path="src/KeyView.Core/KeyView.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KeyView.Core.Tests/KeyView.Core.Tests.csproj" />
+  </Folder>
+</Solution>

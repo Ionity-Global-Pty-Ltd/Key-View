@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy — Key-View by Ionity Global</title>
+  <meta name="description" content="Key-View by Ionity Global is 100% local. No telemetry, no network calls, no secret values shown or stored." />
+  <link rel="canonical" href="https://key-scan.ionity.co.za/privacy.html" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav scrolled">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html" aria-label="Key-View by Ionity Global — home">
+        <img src="assets/branding/keyview-orb-64.png" width="36" height="36" alt="" />
+        <span class="brand-text"><strong>Key-View</strong><small>by Ionity Global</small></span>
+      </a>
+      <a class="btn btn-small btn-primary" href="index.html">Back to site</a>
+    </div>
+  </header>
+  <main class="section">
+    <div class="wrap" style="max-width: 820px;">
+      <span class="eyebrow">Privacy</span>
+      <h2>100% local. <span class="grad">Nothing leaves your PC.</span></h2>
+      <div class="card" style="padding: 30px;">
+        <p><strong>Key-View does not collect, store, log or transmit any personal data or secret values.</strong></p>
+        <ul class="ticks" style="margin-top: 18px;">
+          <li>The scan is completely offline: no network calls, no analytics, no telemetry, no auto-update pings.</li>
+          <li>No CLI commands are executed. Key-View only checks executable presence on PATH and reads local config/session files as plain text evidence.</li>
+          <li>Secret values are read only to confirm they are non-empty and to compute an 8-character SHA-256 fingerprint. They are never displayed, stored, logged or sent anywhere.</li>
+          <li>Email addresses and account names are shown only when a tool already stores them in clear profile metadata (for example, the signed-in user name in <code>hosts.yml</code>).</li>
+          <li>The only file Key-View writes is <code>%LOCALAPPDATA%\KeyView\state.json</code> — the orb's screen position.</li>
+          <li>This website is a static GitHub Pages site with no cookies, no analytics and no third-party scripts.</li>
+        </ul>
+        <p style="margin-top: 18px; color: var(--muted);">Questions? Contact Ionity Global (Pty) Ltd at <a href="mailto:ai@ionity.today">ai@ionity.today</a>.</p>
+      </div>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-note" style="margin-top: 0;">© 2018–2026 Antwerp Designs | Ionity Global (Pty) Ltd. MIT Licensed. · key-scan.ionity.co.za</div>
+  </footer>
+</body>
+</html>

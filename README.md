@@ -1,0 +1,194 @@
+<p align="center">
+  <img src="assets/branding/keyview-orb-256.png" alt="Key-View orb" width="140" />
+</p>
+
+<h1 align="center">Key-View <sub><sup>by Ionity Global</sup></sub></h1>
+
+<p align="center">
+  <strong>The floating KEYS orb for Windows — see every active API key, AI key and CLI connector on your PC, locally and privately.</strong>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ee6a6?style=flat-square" /></a>
+  <img alt="Version" src="https://img.shields.io/badge/version-1.0.0--smoke-00d2ff?style=flat-square" />
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-3366ff?style=flat-square&logo=windows" />
+  <img alt=".NET" src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&logo=dotnet" />
+  <a href="OPEN-SOURCE-CERTIFICATE.md"><img alt="Open Source Certificate" src="https://img.shields.io/badge/Open%20Source-Certificate-9b7bff?style=flat-square" /></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/latest"><strong>⬇ Download for Windows</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://key-scan.ionity.co.za"><strong>key-scan.ionity.co.za</strong></a>
+  &nbsp;·&nbsp;
+  <a href="OPEN-SOURCE-CERTIFICATE.md">Open Source Certificate</a>
+</p>
+
+---
+
+## What is Key-View?
+
+**Key-View by Ionity Global** is a small, open-source Windows desktop utility. It puts a floating
+**KEYS** orb on top of your windows that shows — at a glance — how many API keys, AI provider keys and
+other token environment variables are **active** on your machine, and how many CLI connectors
+(GitHub CLI, Firebase, Google Cloud, Claude Code, Docker, Ollama and more) are connected.
+
+Click the orb to open the **Key-View panel**. Click any key row to see **where it lives** — the registry
+hive or session scope, its category, value length and a short fingerprint. Click a CLI connector to see
+its executable, config evidence and session state.
+
+> **Privacy promise:** Key-View never displays, stores, logs or transmits secret values.
+> The scan is 100% offline — no network calls, no commands executed, no telemetry.
+
+<p align="center">
+  <img src="assets/screenshots/panel-detail.png" alt="Key-View panel with a key selected showing WHERE it lives, and a CLI connector expanded" width="458" />
+</p>
+
+## Features
+
+| | Feature |
+|---|---|
+| 🔵 | **Floating KEYS orb** — always-on-top, draggable orb showing the active key count and the AI key count. Position is remembered. Right-click for *Open · Rescan · About · Exit*. |
+| 🔑 | **Active environment keys** — scans Windows **User** (`HKCU\Environment`), **Machine** (`HKLM\...\Session Manager\Environment`) and **Session** (process) scopes. Shows scope, category, source, value length and a short SHA-256 fingerprint. |
+| 🤖 | **AI provider awareness** — recognises OpenAI, Azure OpenAI, Anthropic, Google Gemini / AI, DeepSeek, OpenRouter, Groq, Mistral AI, Cohere, Perplexity, xAI, Together, Fireworks, Replicate, Hugging Face, Voyage AI, Cerebras, DeepInfra, SambaNova, AI21, Jina, LangSmith and Pinecone keys. |
+| 🖱 | **Click → see where** — select a key to expand a *WHERE* card with its location, scope and provider; select a CLI connector to see its executable path, evidence file and session state. |
+| 🧩 | **CLI connectors machine-wide** — detects 18 CLIs on `PATH` and checks their local session stores offline. Active connectors are sorted first and the orb/panel/tray show the active count. |
+| 🔒 | **Private by design** — no secret value is ever placed on a result object; only metadata is returned. Offline file checks only; no CLI processes are spawned. |
+| 🎨 | **Ionity obsidian-glass design** — custom-drawn UI in the Ionity palette (`#3366FF → #00D2FF` orbit gradient), official node mark from `index.ionity.co.za`, bespoke orb icons in every size (16–1024 px, multi-resolution `.ico`). Per-monitor DPI aware. |
+| 📄 | **Open source** — MIT License with a signed **Open Source Certificate** (`IONITY-OSS-KV-2026-001`) and a public repository containing just the program. |
+
+### CLI connectors detected
+
+| Category | Connectors |
+|---|---|
+| Source control | GitHub CLI (`gh`), Git |
+| Cloud & deploy | Firebase CLI, Google Cloud SDK (`gcloud`), Azure CLI (`az`), AWS CLI (`aws`), Vercel, Netlify, Wrangler (Cloudflare), Supabase |
+| AI & agents | Claude Code, OpenCode, Ollama |
+| Runtime / packages | Docker, npm |
+| Infrastructure | kubectl, Terraform |
+| Payments | Stripe CLI |
+
+All detection is evidence-based and local: executable presence on `PATH` plus the tool's own config /
+session file (for example `~/.config/configstore/firebase-tools.json`, `%APPDATA%\gcloud\credentials.db`,
+`~/.claude/.credentials.json`). Emails are shown only where the tool itself stores them in clear profile
+metadata; tokens are **never** read into results.
+
+## Download
+
+**[⬇ Latest release on GitHub](https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/latest)**
+
+- `Key-View-v1.0.0-win-x64.zip` — portable, self-contained Windows x64 build. Unzip, run `KeyView.App.exe`.
+- `SHA256SUMS.txt` — checksums for the release assets.
+- Source code is included in the repository and in GitHub's source archive for the tag.
+
+**Requirements:** Windows 10 (build 19041 / 2004) or later, Windows 11, 64-bit. No installer, no admin
+rights, no .NET installation needed (self-contained build).
+
+## Quick start (from source)
+
+```powershell
+# Build everything + run the 42 unit tests
+dotnet test Key-View.slnx -c Release
+
+# Run the app
+dotnet run --project src\KeyView.App\KeyView.App.csproj -c Release
+
+# Portable release build
+.\tools\publish.ps1
+```
+
+### Command-line switches
+
+| Switch | Purpose |
+|---|---|
+| `--version` | Prints product metadata and exits. |
+| `--scan` | Headless smoke test: runs a real local scan and prints the metadata-only `ScanReport` as JSON (no secret values), then exits. |
+| `--preview <dir>` | Offline visual smoke test: renders the orb, panel, detail view and About card with clearly-labelled sample data to PNG files. |
+
+### Smoke test
+
+```powershell
+.\tools\smoke-test.ps1
+```
+
+Runs the unit tests, the headless `--scan` JSON validation, the offline `--preview` render check and
+(optionally, `-Live`) a 3-second live launch check.
+
+## How it works
+
+```
+KeyView.Core
+ ├─ KeyClassifier          name → category / AI provider / secret-name heuristic
+ ├─ EnvironmentKeyScanner  User + Machine + Session env scopes → KeyFinding metadata
+ ├─ CliScanner             18 offline probes: PATH executable + local session/config evidence
+ └─ KeyViewScanner         ScanReport { Keys, Connectors, counts, timestamp }
+
+KeyView.App (WinForms, .NET 10)
+ ├─ OrbForm      custom-painted circular orb, always-on-top, drag + click + menu, animated orbit
+ ├─ PanelForm    single custom-painted surface: hero gauge, key rows, CLI rows, WHERE cards
+ ├─ AboutForm    metadata card with links to site, repo, certificate and licence
+ └─ TrayAppContext  tray icon, 30-second refresh timer, state persistence (%LOCALAPPDATA%\KeyView)
+```
+
+**What "active" means**
+
+- A key is active when a matching environment variable has a non-empty value in at least one scope.
+- Scope precedence for *where it lives*: **User** → **Machine** → **Session-only**.
+- Values are read only to confirm they are non-empty and to compute an 8-character SHA-256 fingerprint.
+- `KeyFinding` and `CliConnector` contain no secret fields — tests assert serialized output never contains
+  fixture secrets.
+
+## Repository layout
+
+```
+Key-View/
+├─ src/
+│  ├─ KeyView.Core/          scanner library (models, classifier, env scanner, CLI scanner)
+│  └─ KeyView.App/           Windows desktop app (WinForms, orb, panel, about, tray)
+├─ tests/KeyView.Core.Tests/ 42 xUnit tests (classification, env scopes, CLI heuristics, privacy)
+├─ site/                     static site for key-scan.ionity.co.za (GitHub Pages)
+├─ assets/
+│  ├─ branding/              bespoke orb icons (SVG master + PNG 64–1024 + .ico) + official Ionity marks
+│  └─ screenshots/           app preview renders
+├─ docs/                     release notes, Open Source Certificate (SVG)
+├─ tools/                    icon renderer, OG image generator, publish + smoke-test scripts
+├─ .github/workflows/        CI build/release + GitHub Pages deploy
+├─ LICENSE                   MIT License
+├─ OPEN-SOURCE-CERTIFICATE.md
+└─ Key-View.slnx
+```
+
+## Website
+
+The static landing page lives in [`site/`](site/) and is published to **<https://key-scan.ionity.co.za>**
+via GitHub Pages (`site/CNAME` → `key-scan.ionity.co.za`). It links to this GitHub repository and the
+release downloads. Brand assets are sourced from `https://index.ionity.co.za/assets/official/`
+(node mark, favicon, wordmark) and stored in `site/assets/official/`.
+
+## Product metadata
+
+| Field | Value |
+|---|---|
+| Product | Key-View by Ionity Global |
+| Description | Floating KEYS orb that shows active API / AI keys and CLI connectors on your machine, locally and privately. |
+| Version | 1.0.0 — "First Smoke Test" |
+| Company | Ionity Global (Pty) Ltd |
+| Author | Johan Wilhelm van Antwerp — Ionity Global |
+| Copyright | © 2018–2026 Antwerp Designs \| Ionity Global (Pty) Ltd. MIT Licensed. |
+| License | MIT (`LICENSE`) · Open Source Certificate `IONITY-OSS-KV-2026-001` |
+| Repository | <https://github.com/Ionity-Global-Pty-Ltd/Key-View> |
+| Website | <https://key-scan.ionity.co.za> |
+
+## License
+
+Key-View is **open source** under the [MIT License](LICENSE). See also the
+[Open Source Certificate](OPEN-SOURCE-CERTIFICATE.md) and its
+[sealed visual edition](docs/open-source-certificate.svg).
+
+The MIT License covers the Key-View source code. The **Key-View**, **Ionity Global**, **Ionity** and
+**AEDi** names and logos are marks of Ionity Global (Pty) Ltd; official Ionity brand assets from
+`index.ionity.co.za` remain the property of Ionity Global (Pty) Ltd.
+
+---
+
+*Built with ❤️ by Johan Wilhelm van Antwerp — Ionity Global (Pty) Ltd*

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://key-scan.ionity.co.za/sitemap.xml

@@ -1,0 +1,17 @@
+# Build output
+bin/
+obj/
+dist/
+publish/
+TestResults/
+*.user
+*.suo
+.vs/
+.idea/
+
+# Node (icon tooling only)
+node_modules/
+
+# Local preview output
+preview-out/
+*.log

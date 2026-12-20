@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" role="img" aria-label="Open Source Certificate — Key-View by Ionity Global — MIT License">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1226"/>
+      <stop offset="0.55" stop-color="#070B16"/>
+      <stop offset="1" stop-color="#04060C"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3366FF"/>
+      <stop offset="0.55" stop-color="#00D2FF"/>
+      <stop offset="1" stop-color="#3366FF"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#8FE8FF"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="85%" cy="12%" r="60%">
+      <stop offset="0" stop-color="#00D2FF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#00D2FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="780" rx="34" fill="url(#bg)"/>
+  <rect width="1200" height="780" rx="34" fill="url(#glow)"/>
+  <rect x="26" y="26" width="1148" height="728" rx="26" fill="none" stroke="url(#accent)" stroke-width="2.5" opacity="0.9"/>
+  <rect x="40" y="40" width="1120" height="700" rx="20" fill="none" stroke="#20304E" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <image href="../assets/branding/keyview-orb-128.png" x="82" y="76" width="86" height="86"/>
+  <text x="190" y="112" font-family="Segoe UI, Arial, sans-serif" font-size="39" font-weight="800" fill="url(#title)" letter-spacing="-0.5">Open Source Certificate</text>
+  <text x="191" y="144" font-family="Segoe UI, Arial, sans-serif" font-size="17" fill="#8FA3C4" letter-spacing="2">IONITY GLOBAL (PTY) LTD  ·  CERTIFICATE IONITY-OSS-KV-2026-001</text>
+  <line x1="82" y1="190" x2="1118" y2="190" stroke="#20304E" stroke-width="1.5"/>
+
+  <!-- Project block -->
+  <text x="84" y="242" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#00D2FF" letter-spacing="3">PROJECT</text>
+  <text x="84" y="292" font-family="Segoe UI, Arial, sans-serif" font-size="52" font-weight="800" fill="#EAF2FF">Key-View <tspan fill="#8FA3C4" font-size="30" font-weight="600">by Ionity Global</tspan></text>
+  <text x="84" y="332" font-family="Segoe UI, Arial, sans-serif" font-size="19" fill="#B6C4DD">The floating KEYS orb for Windows — active API &amp; AI keys and CLI connectors, 100% local.</text>
+
+  <!-- Declaration -->
+  <rect x="82" y="366" width="1036" height="176" rx="18" fill="#0C1428" stroke="#20304E"/>
+  <text x="108" y="406" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#00D2FF" letter-spacing="2.5">DECLARATION</text>
+  <text x="108" y="442" font-family="Segoe UI, Arial, sans-serif" font-size="19" fill="#D5E1F5">Ionity Global (Pty) Ltd certifies that <tspan font-weight="700" fill="#FFFFFF">Key-View by Ionity Global v1.0.0 "First Smoke Test"</tspan> —</text>
+  <text x="108" y="472" font-family="Segoe UI, Arial, sans-serif" font-size="19" fill="#D5E1F5">source code, tests, tooling and website — is released as open source software under the</text>
+  <text x="108" y="502" font-family="Segoe UI, Arial, sans-serif" font-size="19" fill="#D5E1F5">MIT License, an OSI-approved permissive licence. Anyone may use, copy, modify, merge,</text>
+  <text x="108" y="532" font-family="Segoe UI, Arial, sans-serif" font-size="19" fill="#D5E1F5">publish, distribute, sublicense and sell copies, preserving the copyright and licence notice.</text>
+
+  <!-- Facts -->
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <rect x="82" y="566" width="248" height="74" rx="14" fill="#0C1428" stroke="#20304E"/>
+    <text x="102" y="594" font-size="12.5" font-weight="700" fill="#8FA3C4" letter-spacing="2">LICENCE</text>
+    <text x="102" y="624" font-size="24" font-weight="800" fill="#00D2FF">MIT · SPDX</text>
+
+    <rect x="346" y="566" width="248" height="74" rx="14" fill="#0C1428" stroke="#20304E"/>
+    <text x="366" y="594" font-size="12.5" font-weight="700" fill="#8FA3C4" letter-spacing="2">VERSION</text>
+    <text x="366" y="624" font-size="24" font-weight="800" fill="#EAF2FF">1.0.0 · 2026-12-21</text>
+
+    <rect x="610" y="566" width="248" height="74" rx="14" fill="#0C1428" stroke="#20304E"/>
+    <text x="630" y="594" font-size="12.5" font-weight="700" fill="#8FA3C4" letter-spacing="2">REPOSITORY</text>
+    <text x="630" y="615" font-size="15" font-weight="700" fill="#9FE7FF">github.com/Ionity-Global-Pty-Ltd/</text>
+    <text x="630" y="633" font-size="15" font-weight="700" fill="#9FE7FF">Key-View</text>
+
+    <rect x="874" y="566" width="244" height="74" rx="14" fill="#0C1428" stroke="#20304E"/>
+    <text x="894" y="594" font-size="12.5" font-weight="700" fill="#8FA3C4" letter-spacing="2">WEBSITE</text>
+    <text x="894" y="624" font-size="21" font-weight="800" fill="#EAF2FF">key-scan.ionity.co.za</text>
+  </g>
+
+  <!-- Seal -->
+  <g transform="translate(1002 118)">
+    <circle cx="0" cy="0" r="54" fill="none" stroke="url(#accent)" stroke-width="3"/>
+    <circle cx="0" cy="0" r="42" fill="none" stroke="#00D2FF" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="5 6"/>
+    <circle cx="0" cy="-10" r="12" fill="none" stroke="#9FE7FF" stroke-width="4"/>
+    <path d="M-4 -1 L-4 22 L0 17 L4 22 L4 -1" fill="#00D2FF"/>
+    <text x="0" y="74" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#8FA3C4" letter-spacing="2">CERTIFIED OPEN SOURCE</text>
+  </g>
+
+  <!-- Signature -->
+  <text x="84" y="696" font-family="Segoe UI, Arial, sans-serif" font-size="19" font-weight="700" fill="#EAF2FF">Johan Wilhelm van Antwerp</text>
+  <text x="84" y="720" font-family="Segoe UI, Arial, sans-serif" font-size="14" fill="#8FA3C4">Founder — Ionity Global (Pty) Ltd · ai@ionity.today · www.ionity.co.za</text>
+  <text x="1118" y="706" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#5D7092">Key-View by Ionity Global · MIT License · Brand marks remain property of Ionity Global (Pty) Ltd</text>
+</svg>
