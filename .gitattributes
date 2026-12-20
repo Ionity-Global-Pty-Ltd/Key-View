@@ -1,0 +1,7 @@
+# Keep shell scripts and desktop entries LF on every platform
+*.sh text eol=lf
+*.desktop text eol=lf
+*.deb binary
+*.png binary
+*.ico binary
+*.svg text eol=lf

@@ -6,8 +6,10 @@ namespace KeyView.Core.Scanning;
 
 /// <summary>
 /// Finds active API / AI / token environment variables across the user, machine and session scopes.
-/// Reads values only to verify they are non-empty and to compute a one-way fingerprint; values are
-/// never stored on the returned findings.
+/// Smart detection: a variable is captured when its name looks secret-like OR its value matches a
+/// known token shape (e.g. ghp_…, sk_live_…, AIza…, AKIA…, a JWT, a credentialed connection string)
+/// OR its name hints at a connection string. Values are read only to verify they are non-empty and
+/// to compute a one-way fingerprint; values are never stored on the returned findings.
 /// </summary>
 public sealed class EnvironmentKeyScanner
 {
@@ -34,8 +36,6 @@ public sealed class EnvironmentKeyScanner
         var findings = new List<KeyFinding>();
         foreach (var name in names)
         {
-            if (!KeyClassifier.IsSecretName(name)) continue;
-
             string? value;
             KeyScope scope;
             string source;
@@ -61,8 +61,26 @@ public sealed class EnvironmentKeyScanner
             }
 
             var trimmed = value.Trim();
-            var category = KeyClassifier.Categorize(name);
-            var provider = KeyClassifier.TryGetAiProvider(name, out var p) ? p : null;
+            var secretName = KeyClassifier.IsSecretName(name);
+            var isAiName = KeyClassifier.TryGetAiProvider(name, out var aiProvider);
+            if (!isAiName && KeyClassifier.IsIgnoredName(name)) continue;
+            var shape = SmartSecretDetector.DetectByValue(trimmed);
+
+            // Smart capture: secret-ish name, known AI key name, strong value shape, or
+            // connection-string style name carrying credentials.
+            var connectionName = KeyClassifier.IsConnectionName(name) && shape.Matched && shape.Category == KeyCategory.Database;
+            if (!secretName && !isAiName && !shape.Matched) continue;
+
+            KeyCategory category;
+            if (isAiName) category = KeyCategory.Ai;
+            else if (shape.Strong) category = shape.Category;
+            else if (connectionName) category = KeyCategory.Database;
+            else category = KeyClassifier.Categorize(name);
+
+            string? provider = null;
+            if (isAiName) provider = aiProvider;
+            else if (shape.Matched && shape.Strong) provider = shape.Label;
+            else if (shape.Matched && !shape.Strong) provider = shape.Label;
 
             findings.Add(new KeyFinding(
                 Name: name,

@@ -15,7 +15,7 @@ public class EnvironmentKeyScannerTests
         env.Env[KeyScopeRef.Session]["SESSION_ONLY_TOKEN"] = "session-secret";
         env.Env[KeyScopeRef.User]["EMPTY_API_KEY"] = "   ";
         env.Env[KeyScopeRef.Session]["GH_PAGER"] = "cat";
-        env.Env[KeyScopeRef.Session]["OPENCODE_SESSION_ID"] = "ses_123";
+        env.Env[KeyScopeRef.Session]["OPENCODE_SESSION_ID"] = "ses_0123456789abcdefghijklmnopqrstuvwxyz";
         return env;
     }
 
@@ -55,7 +55,7 @@ public class EnvironmentKeyScannerTests
         var session = findings.Single(f => f.Name == "SESSION_ONLY_TOKEN");
         Assert.Equal(KeyScope.Session, session.Scope);
         Assert.Equal(EnvironmentKeyScanner.SessionSource, session.Source);
-        Assert.Equal(KeyCategory.Other, session.Category);
+        Assert.Equal(KeyCategory.Environment, session.Category);
     }
 
     [Fact]

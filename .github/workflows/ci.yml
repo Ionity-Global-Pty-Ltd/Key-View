@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  build-windows:
     name: Test & package (Windows)
     runs-on: windows-latest
     steps:
@@ -23,7 +23,7 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      - name: Unit tests (42)
+      - name: Unit tests (59)
         run: dotnet test Key-View.slnx -c Release
 
       - name: Publish portable win-x64 build
@@ -35,9 +35,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "publish failed" }
           Copy-Item LICENSE, OPEN-SOURCE-CERTIFICATE.md, README.md -Destination dist\Key-View -Force
           New-Item -ItemType Directory -Force -Path dist\release | Out-Null
-          Compress-Archive -Path dist\Key-View\* -DestinationPath dist\release\Key-View-v1.0.0-win-x64.zip -Force
-          $hash = (Get-FileHash dist\release\Key-View-v1.0.0-win-x64.zip -Algorithm SHA256).Hash.ToLower()
-          "$hash  Key-View-v1.0.0-win-x64.zip" | Set-Content dist\release\SHA256SUMS.txt -Encoding ascii
+          Compress-Archive -Path dist\Key-View\* -DestinationPath dist\release\Key-View-v1.1.0-win-x64.zip -Force
+          $hash = (Get-FileHash dist\release\Key-View-v1.1.0-win-x64.zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  Key-View-v1.1.0-win-x64.zip" | Set-Content dist\release\SHA256SUMS.txt -Encoding ascii
 
       - name: Headless scan smoke test
         shell: pwsh
@@ -51,25 +51,125 @@ jobs:
           $psi.CreateNoWindow = $true
           $proc = [System.Diagnostics.Process]::Start($psi)
           $out = $proc.StandardOutput.ReadToEnd()
-          $proc.WaitForExit(20000) | Out-Null
+          $proc.WaitForExit(30000) | Out-Null
           if ($proc.ExitCode -ne 0) { throw "scan exited $($proc.ExitCode)" }
           if ($out -match '"value"\s*:') { throw "secret value field leaked into scan JSON" }
           $report = $out | ConvertFrom-Json
-          if ($null -eq $report.connectors) { throw "scan JSON missing connectors" }
-          Write-Host "Keys: $($report.activeKeyCount) | AI: $($report.aiKeyCount) | CLI active: $($report.activeConnectorCount) / $($report.installedConnectorCount)"
+          foreach ($p in @("sshKeys", "certificates", "environmentFiles", "connectors")) {
+            if ($null -eq $report.$p) { throw "scan JSON missing $p" }
+          }
+          Write-Host "Keys: $($report.activeKeyCount) | AI: $($report.aiKeyCount) | SSH: $($report.sshKeyCount) | Certs: $($report.certificateCount) | Env files: $($report.environmentFileCount) | CLI active: $($report.activeConnectorCount) / $($report.installedConnectorCount)"
 
-      - name: Upload artifact
+      - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
           name: Key-View-win-x64
           path: |
-            dist/release/Key-View-v1.0.0-win-x64.zip
+            dist/release/Key-View-v1.1.0-win-x64.zip
             dist/release/SHA256SUMS.txt
+
+  build-linux:
+    name: Package (Linux x64)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Publish self-contained Linux build
+        run: |
+          dotnet publish src/KeyView.App.Avalonia/KeyView.App.Avalonia.csproj -c Release -r linux-x64 --self-contained true \
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true \
+            -p:DebugType=none -p:DebugSymbols=false -o dist/linux/publish
+          chmod +x dist/linux/publish/keyview
+
+      - name: Linux smoke test (--version + --scan)
+        run: |
+          ./dist/linux/publish/keyview --version
+          OUT="$(./dist/linux/publish/keyview --scan)"
+          echo "$OUT" | head -c 600
+          echo "$OUT" | grep -q '"sshKeys"'
+          echo "$OUT" | grep -q '"environmentFiles"'
+          if echo "$OUT" | grep -qE '"value"[[:space:]]*:'; then echo "SECRET LEAK"; exit 1; fi
+          echo "$OUT" | python3 -c "import json,sys; r=json.load(sys.stdin); print('total:', r['totalCredentialCount'], 'cli:', r['activeConnectorCount'], '/', r['installedConnectorCount'])"
+
+      - name: Assemble portable tar.gz + .deb
+        run: |
+          set -e
+          STAGE="dist/linux/stage-tar"
+          mkdir -p "$STAGE" "$STAGE/icons"
+          cp -r dist/linux/publish/* "$STAGE/"
+          cp LICENSE OPEN-SOURCE-CERTIFICATE.md README.md "$STAGE/"
+          cp packaging/linux/install.sh packaging/linux/uninstall.sh packaging/linux/keyview.desktop "$STAGE/"
+          cp -r assets/icon-pack/hicolor "$STAGE/icons/hicolor"
+          chmod +x "$STAGE/install.sh" "$STAGE/uninstall.sh" "$STAGE/keyview"
+          tar -czf dist/linux/Key-View-v1.1.0-linux-x64.tar.gz -C "$STAGE" .
+          # Debian package
+          D="dist/linux/deb"
+          mkdir -p "$D/data/opt/keyview" "$D/data/usr/bin" "$D/data/usr/share/applications" "$D/data/usr/share/doc/keyview" "$D/control"
+          cp -r dist/linux/publish/* "$D/data/opt/keyview/"
+          cp LICENSE OPEN-SOURCE-CERTIFICATE.md README.md "$D/data/opt/keyview/"
+          cp packaging/linux/install.sh packaging/linux/uninstall.sh "$D/data/opt/keyview/"
+          cp LICENSE OPEN-SOURCE-CERTIFICATE.md README.md "$D/data/usr/share/doc/keyview/"
+          cp LICENSE "$D/data/usr/share/doc/keyview/copyright"
+          mkdir -p "$D/data/usr/share/icons"
+          cp -r assets/icon-pack/hicolor "$D/data/usr/share/icons/hicolor"
+          cp packaging/linux/keyview.desktop "$D/data/usr/share/applications/keyview.desktop"
+          printf '#!/bin/sh\nexec /opt/keyview/keyview "$@"\n' > "$D/data/usr/bin/keyview"
+          chmod +x "$D/data/usr/bin/keyview" "$D/data/opt/keyview/keyview" "$D/data/opt/keyview/"*.sh
+          SIZE=$(du -sk "$D/data" | cut -f1)
+          cat > "$D/control/control" <<EOF
+          Package: keyview
+          Version: 1.1.0
+          Section: utils
+          Priority: optional
+          Architecture: amd64
+          Installed-Size: $SIZE
+          Depends: libx11-6, libice6, libsm6, libfontconfig1, libxext6, libxrandr2, libxi6, libxcursor1, libicu | libicu72 | libicu74 | libicu76
+          Maintainer: Johan Wilhelm van Antwerp - Ionity Global (Pty) Ltd <ai@ionity.today>
+          Homepage: https://key-scan.ionity.co.za
+          Description: Key-View by Ionity Global - floating KEYS orb, smart key & credential scanner
+           Floating KEYS orb that shows active API/AI keys, SSH keys, certificates,
+           .env files and CLI connectors on your machine, locally and privately.
+           Open source under the MIT License.
+          EOF
+          printf '#!/bin/sh\nchmod 755 /opt/keyview/keyview /usr/bin/keyview 2>/dev/null || true\nif command -v gtk-update-icon-cache >/dev/null 2>&1; then gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor >/dev/null 2>&1 || true; fi\nif command -v update-desktop-database >/dev/null 2>&1; then update-desktop-database -q /usr/share/applications >/dev/null 2>&1 || true; fi\nexit 0\n' > "$D/control/postinst"
+          chmod +x "$D/control/postinst"
+          (cd "$D/control" && tar -czf ../control.tar.gz .)
+          (cd "$D/data" && tar -czf ../data.tar.gz .)
+          python3 - "$D" dist/linux/keyview_1.1.0_amd64.deb <<'PY'
+          import io, os, sys
+          d, out = sys.argv[1], sys.argv[2]
+          def ar_member(name, data):
+              hdr = (name.ljust(16) + "0".ljust(12) + "0".ljust(6) + "0".ljust(6) + "100644".ljust(8) + str(len(data)).ljust(10) + "`\n").encode("ascii")
+              assert len(hdr) == 60
+              return hdr + data + (b"\n" if len(data) % 2 else b"")
+          parts = [b"!<arch>\n", ar_member("debian-binary", b"2.0\n"),
+                   ar_member("control.tar.gz", open(os.path.join(d, "control.tar.gz"), "rb").read()),
+                   ar_member("data.tar.gz", open(os.path.join(d, "data.tar.gz"), "rb").read())]
+          open(out, "wb").write(b"".join(parts))
+          PY
+          dpkg-deb --info dist/linux/keyview_1.1.0_amd64.deb
+          dpkg-deb --contents dist/linux/keyview_1.1.0_amd64.deb | head -20
+          (cd dist/linux && sha256sum Key-View-v1.1.0-linux-x64.tar.gz keyview_1.1.0_amd64.deb > SHA256SUMS-linux.txt && cat SHA256SUMS-linux.txt)
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Key-View-linux-x64
+          path: |
+            dist/linux/Key-View-v1.1.0-linux-x64.tar.gz
+            dist/linux/keyview_1.1.0_amd64.deb
+            dist/linux/SHA256SUMS-linux.txt
 
   release:
     name: Publish GitHub release (tags)
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [build-windows, build-linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -77,11 +177,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download artifact
+      - name: Download Windows artifact
         uses: actions/download-artifact@v4
         with:
           name: Key-View-win-x64
-          path: dist
+          path: dist/win
+
+      - name: Download Linux artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: Key-View-linux-x64
+          path: dist/linux
 
       - name: Create or update release
         env:
@@ -89,10 +195,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          NOTES="docs/RELEASE_NOTES_v1.0.0.md"
+          NOTES="docs/RELEASE_NOTES_v1.1.0.md"
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists (immutable releases cannot be overwritten) - nothing to upload."
           else
-            gh release create "$TAG" --title "Key-View $TAG — First Smoke Test" --notes-file "$NOTES" \
-              dist/Key-View-v1.0.0-win-x64.zip dist/SHA256SUMS.txt
+            gh release create "$TAG" --title "Key-View $TAG — Smart Detection" --notes-file "$NOTES" \
+              dist/win/Key-View-v1.1.0-win-x64.zip dist/win/SHA256SUMS.txt \
+              dist/linux/Key-View-v1.1.0-linux-x64.tar.gz dist/linux/keyview_1.1.0_amd64.deb dist/linux/SHA256SUMS-linux.txt
           fi

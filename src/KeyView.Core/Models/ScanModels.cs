@@ -1,6 +1,6 @@
 namespace KeyView.Core.Models;
 
-/// <summary>Broad grouping of an active environment key.</summary>
+/// <summary>Broad grouping of an active environment key or detected secret.</summary>
 public enum KeyCategory
 {
     Ai,
@@ -8,7 +8,8 @@ public enum KeyCategory
     DevOps,
     Payments,
     Messaging,
-    Other,
+    Database,
+    Environment,
 }
 
 /// <summary>Where an environment variable is persisted / visible from.</summary>
@@ -35,6 +36,45 @@ public sealed record KeyFinding(
     string Fingerprint,
     string? Provider);
 
+/// <summary>Metadata about an SSH key pair discovered in ~/.ssh (private key material is never kept).</summary>
+public sealed record SshKeyFinding(
+    string Name,
+    string Algorithm,
+    bool HasPrivateKey,
+    bool HasPublicKey,
+    string? Comment,
+    string Fingerprint,
+    string Path,
+    DateTimeOffset Modified,
+    bool Encrypted,
+    string Detail);
+
+/// <summary>Metadata about a certificate found in the user's certificate store or as a local file.</summary>
+public sealed record CertificateFinding(
+    string Name,
+    string Subject,
+    string Issuer,
+    string Thumbprint,
+    DateTimeOffset? NotBefore,
+    DateTimeOffset? NotAfter,
+    bool HasPrivateKey,
+    string Source,
+    string Location,
+    string Format,
+    bool IsExpired,
+    int? DaysRemaining,
+    string Detail);
+
+/// <summary>An environment file (.env / .env.*) found in common project locations. Values are never read.</summary>
+public sealed record EnvironmentFileFinding(
+    string Name,
+    string Path,
+    string Directory,
+    int VariableCount,
+    IReadOnlyList<string> VariableNames,
+    DateTimeOffset Modified,
+    string Detail);
+
 /// <summary>A command-line AI / cloud connector detected on the machine.</summary>
 public sealed record CliConnector(
     string Id,
@@ -54,8 +94,19 @@ public sealed record ScanReport(
     IReadOnlyList<KeyFinding> Keys,
     IReadOnlyList<CliConnector> Connectors)
 {
+    public IReadOnlyList<SshKeyFinding> SshKeys { get; init; } = Array.Empty<SshKeyFinding>();
+    public IReadOnlyList<CertificateFinding> Certificates { get; init; } = Array.Empty<CertificateFinding>();
+    public IReadOnlyList<EnvironmentFileFinding> EnvironmentFiles { get; init; } = Array.Empty<EnvironmentFileFinding>();
+
     public int ActiveKeyCount => Keys.Count;
     public int AiKeyCount => Keys.Count(k => k.Category == KeyCategory.Ai);
+    public int SshKeyCount => SshKeys.Count;
+    public int CertificateCount => Certificates.Count;
+    public int EnvironmentFileCount => EnvironmentFiles.Count;
+
+    /// <summary>Everything the orb counts: environment keys + SSH keys + certificates + environment files.</summary>
+    public int TotalCredentialCount => Keys.Count + SshKeys.Count + Certificates.Count + EnvironmentFiles.Count;
+
     public int ActiveConnectorCount => Connectors.Count(c => c.Active);
     public int InstalledConnectorCount => Connectors.Count(c => c.Installed);
 }

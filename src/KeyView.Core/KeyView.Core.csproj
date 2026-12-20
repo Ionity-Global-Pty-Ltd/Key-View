@@ -11,7 +11,7 @@
     <Authors>Johan Wilhelm van Antwerp — Ionity Global</Authors>
     <Copyright>© 2018–2026 Antwerp Designs | Ionity Global (Pty) Ltd. MIT Licensed.</Copyright>
     <Description>Key-View scanner core — detects active environment API keys and CLI connectors locally, without ever exposing secret values.</Description>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <RepositoryUrl>https://github.com/Ionity-Global-Pty-Ltd/Key-View</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

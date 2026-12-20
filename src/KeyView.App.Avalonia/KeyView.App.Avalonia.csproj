@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>keyview</AssemblyName>
+    <RootNamespace>KeyView.Avalonia</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <Product>Key-View by Ionity Global</Product>
+    <AssemblyTitle>Key-View (Linux / cross-platform)</AssemblyTitle>
+    <Company>Ionity Global (Pty) Ltd</Company>
+    <Authors>Johan Wilhelm van Antwerp — Ionity Global</Authors>
+    <Copyright>© 2018–2026 Antwerp Designs | Ionity Global (Pty) Ltd. MIT Licensed.</Copyright>
+    <Description>Key-View by Ionity Global — cross-platform (Linux/Windows/macOS) build with smart detection of environment keys, AI keys, SSH keys, certificates, .env files and CLI connectors.</Description>
+    <Version>1.1.0</Version>
+    <FileVersion>1.1.0.0</FileVersion>
+    <InformationalVersion>1.1.0-smart</InformationalVersion>
+    <RepositoryUrl>https://github.com/Ionity-Global-Pty-Ltd/Key-View</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\KeyView.Core\KeyView.Core.csproj" />
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+</Project>

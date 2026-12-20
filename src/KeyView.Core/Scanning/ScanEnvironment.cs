@@ -20,6 +20,10 @@ public interface IScanEnvironment
     bool DirectoryExists(string path);
     long FileLength(string path);
     string? ReadAllText(string path);
+    byte[]? ReadAllBytes(string path);
+    DateTimeOffset GetLastWriteTime(string path);
+    IReadOnlyList<string> ListFiles(string directory);
+    IReadOnlyList<string> ListDirectories(string directory);
 }
 
 /// <summary>Lightweight scope selector for <see cref="IScanEnvironment.GetEnvironmentVariables"/>.</summary>
@@ -43,11 +47,16 @@ public sealed class WindowsScanEnvironment : IScanEnvironment
                 .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Select(SafeTrimQuotes)
                 .Where(d => d.Length > 0)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Distinct(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal)
                 .ToArray());
 
         _pathExtensions = new Lazy<string[]>(() =>
         {
+            if (!OperatingSystem.IsWindows())
+            {
+                // On Linux/macOS executables usually have no extension; keep the empty extension first.
+                return new[] { string.Empty, ".sh" };
+            }
             var raw = Environment.GetEnvironmentVariable("PATHEXT") ?? ".COM;.EXE;.BAT;.CMD";
             var list = raw.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Select(e => e.StartsWith('.') ? e : "." + e)
@@ -121,6 +130,29 @@ public sealed class WindowsScanEnvironment : IScanEnvironment
     public string? ReadAllText(string path)
     {
         try { return File.Exists(path) ? File.ReadAllText(path) : null; } catch { return null; }
+    }
+
+    public byte[]? ReadAllBytes(string path)
+    {
+        try { return File.Exists(path) ? File.ReadAllBytes(path) : null; } catch { return null; }
+    }
+
+    public DateTimeOffset GetLastWriteTime(string path)
+    {
+        try { return File.Exists(path) ? new DateTimeOffset(File.GetLastWriteTimeUtc(path), TimeSpan.Zero) : DateTimeOffset.MinValue; }
+        catch { return DateTimeOffset.MinValue; }
+    }
+
+    public IReadOnlyList<string> ListFiles(string directory)
+    {
+        try { return Directory.Exists(directory) ? Directory.GetFiles(directory) : Array.Empty<string>(); }
+        catch { return Array.Empty<string>(); }
+    }
+
+    public IReadOnlyList<string> ListDirectories(string directory)
+    {
+        try { return Directory.Exists(directory) ? Directory.GetDirectories(directory) : Array.Empty<string>(); }
+        catch { return Array.Empty<string>(); }
     }
 
     private static string SafeTrimQuotes(string value) =>

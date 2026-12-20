@@ -20,6 +20,15 @@ internal sealed class OrbForm : Form
     private Point _dragCursorStart;
     private Point _dragFormStart;
 
+    // Throw / bounce physics ("it bounces when you throw it")
+    private readonly System.Windows.Forms.Timer _physicsTimer;
+    private double _flightX, _flightY, _velX, _velY;
+    private long _lastTick;
+    private long _lastMoveTick;
+    private double _lastMoveX, _lastMoveY, _throwVx, _throwVy;
+    private float _accelPhase;
+    private bool _flying;
+
     private bool _hasData;
     private bool _scanning;
     private int _keyCount;
@@ -52,11 +61,72 @@ internal sealed class OrbForm : Form
         _animTimer = new System.Windows.Forms.Timer { Interval = 55 };
         _animTimer.Tick += (_, _) =>
         {
-            _phase += 0.05f;
+            _phase += 0.05f + _accelPhase * 0.02f;
+            if (_accelPhase > 0) _accelPhase *= 0.93f;
             if (_phase > MathF.Tau) _phase -= MathF.Tau;
             Invalidate();
         };
         _animTimer.Start();
+
+        _physicsTimer = new System.Windows.Forms.Timer { Interval = 16 };
+        _physicsTimer.Tick += (_, _) => StepFlight();
+    }
+
+    private void StartFlight(double vxPxPerSec, double vyPxPerSec)
+    {
+        _flightX = Left;
+        _flightY = Top;
+        _velX = Math.Clamp(vxPxPerSec, -4200, 4200);
+        _velY = Math.Clamp(vyPxPerSec, -4200, 4200);
+        _lastTick = Environment.TickCount64;
+        _flying = true;
+        _physicsTimer.Start();
+    }
+
+    private void StepFlight()
+    {
+        if (!_flying) return;
+        long now = Environment.TickCount64;
+        double dt = Math.Clamp((now - _lastTick) / 1000.0, 0.004, 0.05);
+        _lastTick = now;
+
+        // Air drag + integrate
+        double drag = Math.Exp(-0.55 * dt);
+        _velX *= drag;
+        _velY *= drag;
+        _flightX += _velX * dt;
+        _flightY += _velY * dt;
+
+        // Bounce inside the working area of the screen the orb is on
+        var wa = Screen.FromPoint(new Point((int)Math.Round(_flightX + Width / 2.0), (int)Math.Round(_flightY + Height / 2.0))).WorkingArea;
+        const double restitution = 0.74;
+        double minX = wa.Left, maxX = wa.Right - Width;
+        double minY = wa.Top, maxY = wa.Bottom - Height;
+
+        bool bounced = false;
+        if (_flightX < minX) { _flightX = minX; if (_velX < 0) { _velX = -_velX * restitution; bounced = true; } }
+        else if (_flightX > maxX) { _flightX = maxX; if (_velX > 0) { _velX = -_velX * restitution; bounced = true; } }
+        if (_flightY < minY) { _flightY = minY; if (_velY < 0) { _velY = -_velY * restitution; bounced = true; } }
+        else if (_flightY > maxY) { _flightY = maxY; if (_velY > 0) { _velY = -_velY * restitution; bounced = true; } }
+
+        if (bounced)
+        {
+            // A touch of tangential friction on each wall hit so it settles naturally
+            if (Math.Abs(_velX) < 60) _velX = 0;
+            if (Math.Abs(_velY) < 60) _velY = 0;
+        }
+
+        Location = new Point((int)Math.Round(_flightX), (int)Math.Round(_flightY));
+
+        double speed = Math.Sqrt(_velX * _velX + _velY * _velY);
+        if (speed < 42)
+        {
+            _flying = false;
+            _physicsTimer.Stop();
+            Location = ClampToScreen(Location);
+            _accelPhase = 5f; // little spin celebration
+            Moved?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     private float UiScale => DeviceDpi / 96f;
@@ -125,10 +195,10 @@ internal sealed class OrbForm : Form
     {
         _hasData = true;
         _scanning = false;
-        _keyCount = report.ActiveKeyCount;
+        _keyCount = report.TotalCredentialCount;
         _aiCount = report.AiKeyCount;
         _activeCli = report.ActiveConnectorCount;
-        var tip = $"Key-View by Ionity Global\n{_keyCount} active key{(_keyCount == 1 ? "" : "s")} · {_aiCount} AI · {_activeCli} CLI connector{(_activeCli == 1 ? "" : "s")} active\nClick to open · drag to move · right-click for menu";
+        var tip = $"Key-View by Ionity Global\n{_keyCount} active key{(_keyCount == 1 ? "" : "s")} · {_aiCount} AI · {report.SshKeyCount} SSH · {report.CertificateCount} certs · {report.EnvironmentFileCount} env files\n{_activeCli} CLI connector{(_activeCli == 1 ? "" : "s")} active\nClick to open · drag to move · right-click for menu";
         _toolTip.SetToolTip(this, tip);
         Invalidate();
     }
@@ -161,10 +231,16 @@ internal sealed class OrbForm : Form
         base.OnMouseDown(e);
         if (e.Button == MouseButtons.Left)
         {
+            if (_flying) { _flying = false; _physicsTimer.Stop(); }
             _dragCandidate = true;
             _dragging = false;
             _dragCursorStart = Cursor.Position;
             _dragFormStart = Location;
+            _lastMoveTick = Environment.TickCount64;
+            _lastMoveX = _dragCursorStart.X;
+            _lastMoveY = _dragCursorStart.Y;
+            _throwVx = 0;
+            _throwVy = 0;
             Capture = true;
         }
     }
@@ -177,7 +253,24 @@ internal sealed class OrbForm : Form
         int dx = now.X - _dragCursorStart.X;
         int dy = now.Y - _dragCursorStart.Y;
         if (!_dragging && (Math.Abs(dx) > 4 || Math.Abs(dy) > 4)) _dragging = true;
-        if (_dragging) Location = new Point(_dragFormStart.X + dx, _dragFormStart.Y + dy);
+        if (_dragging)
+        {
+            Location = new Point(_dragFormStart.X + dx, _dragFormStart.Y + dy);
+
+            // Track smoothed throw velocity (pixels per millisecond → px/s on release)
+            long tick = Environment.TickCount64;
+            double dt = tick - _lastMoveTick;
+            if (dt >= 4)
+            {
+                double vx = (now.X - _lastMoveX) / dt;
+                double vy = (now.Y - _lastMoveY) / dt;
+                _throwVx = _throwVx * 0.55 + vx * 0.45;
+                _throwVy = _throwVy * 0.55 + vy * 0.45;
+                _lastMoveTick = tick;
+                _lastMoveX = now.X;
+                _lastMoveY = now.Y;
+            }
+        }
     }
 
     protected override void OnMouseUp(MouseEventArgs e)
@@ -191,8 +284,18 @@ internal sealed class OrbForm : Form
             _dragging = false;
             if (wasDragging)
             {
-                Location = ClampToScreen(Location);
-                Moved?.Invoke(this, EventArgs.Empty);
+                // If the pointer paused before release, don't throw.
+                if (Environment.TickCount64 - _lastMoveTick > 90) { _throwVx = 0; _throwVy = 0; }
+                double speed = Math.Sqrt(_throwVx * _throwVx + _throwVy * _throwVy) * 1000.0;
+                if (speed > 140)
+                {
+                    StartFlight(_throwVx * 1000.0, _throwVy * 1000.0);
+                }
+                else
+                {
+                    Location = ClampToScreen(Location);
+                    Moved?.Invoke(this, EventArgs.Empty);
+                }
             }
             else
             {
@@ -299,6 +402,8 @@ internal sealed class OrbForm : Form
     {
         _animTimer.Stop();
         _animTimer.Dispose();
+        _physicsTimer.Stop();
+        _physicsTimer.Dispose();
         _menu.Dispose();
         _toolTip.Dispose();
         base.OnFormClosed(e);

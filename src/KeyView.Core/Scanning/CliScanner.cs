@@ -58,7 +58,7 @@ public sealed class CliScanner
     {
         var exe = _env.FindExecutable("gh");
         if (exe is null) return null;
-        var cfg = Path.Combine(_appData, "GitHub CLI", "hosts.yml");
+        var cfg = FirstExisting(Path.Combine(_appData, "GitHub CLI", "hosts.yml"), Path.Combine(_appData, "gh", "hosts.yml")) ?? Path.Combine(_appData, "GitHub CLI", "hosts.yml");
         var text = _env.ReadAllText(cfg) ?? string.Empty;
         var active = text.Contains("oauth_token:", StringComparison.OrdinalIgnoreCase)
                      || text.Contains("user:", StringComparison.OrdinalIgnoreCase);
@@ -72,7 +72,7 @@ public sealed class CliScanner
     {
         var exe = _env.FindExecutable("git");
         if (exe is null) return null;
-        var cfg = Path.Combine(_home, ".gitconfig");
+        var cfg = FirstExisting(Path.Combine(_home, ".gitconfig"), Path.Combine(_appData, "git", "config")) ?? Path.Combine(_home, ".gitconfig");
         var text = _env.ReadAllText(cfg) ?? string.Empty;
         var name = FirstMatch(text, @"(?ms)^\[user\].*?^\s*name\s*=\s*(.+?)\s*$");
         var email = FirstMatch(text, @"(?ms)^\[user\].*?^\s*email\s*=\s*(.+?)\s*$");
@@ -188,7 +188,7 @@ public sealed class CliScanner
     {
         var exe = _env.FindExecutable("vercel");
         if (exe is null) return null;
-        var cfg = FirstExisting(Path.Combine(_appData, "com.vercel.cli", "Data", "auth.json"), Path.Combine(_home, ".vercel", "auth.json"));
+        var cfg = FirstExisting(Path.Combine(_appData, "com.vercel.cli", "Data", "auth.json"), Path.Combine(_home, ".vercel", "auth.json"), Path.Combine(_localAppData, "com.vercel.cli", "auth.json"));
         var active = cfg is not null;
         return Connector("vercel", "Vercel CLI", "Cloud & Deploy", exe, active, cfg ?? Path.Combine(_home, ".vercel"),
             active ? "Signed in" : "Installed — not signed in", null,
@@ -199,7 +199,7 @@ public sealed class CliScanner
     {
         var exe = _env.FindExecutable("netlify");
         if (exe is null) return null;
-        var cfg = FirstExisting(Path.Combine(_appData, "netlify", "Config", "config.json"), Path.Combine(_home, ".netlify", "config.json"));
+        var cfg = FirstExisting(Path.Combine(_appData, "netlify", "Config", "config.json"), Path.Combine(_home, ".netlify", "config.json"), Path.Combine(_appData, "netlify", "config.json"));
         var active = cfg is not null;
         return Connector("netlify", "Netlify CLI", "Cloud & Deploy", exe, active, cfg ?? Path.Combine(_home, ".netlify"),
             active ? "Signed in" : "Installed — not signed in", null,
@@ -212,7 +212,7 @@ public sealed class CliScanner
         if (exe is null) return null;
         var cfg = FirstExisting(
             Path.Combine(_appData, "xdg.config", ".wrangler", "config", "default.toml"),
-            Path.Combine(_home, ".config", ".wrangler", "config", "default.toml"));
+            Path.Combine(_home, ".config", ".wrangler", "config", "default.toml"), Path.Combine(_appData, ".wrangler", "config", "default.toml"));
         var text = cfg is null ? null : _env.ReadAllText(cfg);
         var active = !string.IsNullOrWhiteSpace(text)
                      && (text.Contains("oauth_token", StringComparison.OrdinalIgnoreCase) || text.Contains("api_token", StringComparison.OrdinalIgnoreCase));
@@ -340,7 +340,7 @@ public sealed class CliScanner
     {
         var exe = _env.FindExecutable("terraform");
         if (exe is null) return null;
-        var creds = Path.Combine(_appData, "terraform.d", "credentials.tfrc.json");
+        var creds = FirstExisting(Path.Combine(_appData, "terraform.d", "credentials.tfrc.json"), Path.Combine(_home, ".terraform.d", "credentials.tfrc.json")) ?? Path.Combine(_appData, "terraform.d", "credentials.tfrc.json");
         var active = _env.FileExists(creds);
         return Connector("terraform", "Terraform", "Infrastructure", exe, active, active ? creds : Path.Combine(_appData, "terraform.d"),
             active ? "Registry credentials configured" : "Installed — no registry credentials", null,

@@ -51,6 +51,10 @@ internal static class Theme
 
     public static Color Alpha(Color c, int a) => Color.FromArgb(Math.Clamp(a, 0, 255), c.R, c.G, c.B);
 
+    public static readonly Color SshColor = Color.FromArgb(0xB1, 0x8C, 0xFF);
+    public static readonly Color CertColor = Color.FromArgb(0xFF, 0xB4, 0x54);
+    public static readonly Color EnvFileColor = Color.FromArgb(0x2E, 0xE6, 0xA6);
+
     public static Color CategoryColor(KeyCategory category) => category switch
     {
         KeyCategory.Ai => Cyan,
@@ -58,7 +62,8 @@ internal static class Theme
         KeyCategory.DevOps => Violet,
         KeyCategory.Payments => Amber,
         KeyCategory.Messaging => Pink,
-        _ => Muted,
+        KeyCategory.Database => Green,
+        _ => Color.FromArgb(0x9F, 0xB3, 0xD1),
     };
 
     public static string CategoryLabel(KeyCategory category) => category switch
@@ -68,7 +73,8 @@ internal static class Theme
         KeyCategory.DevOps => "DEV",
         KeyCategory.Payments => "PAY",
         KeyCategory.Messaging => "MSG",
-        _ => "KEY",
+        KeyCategory.Database => "DB",
+        _ => "ENV",
     };
 
     public static string ScopeLabel(KeyScope scope) => scope switch

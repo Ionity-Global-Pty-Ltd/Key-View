@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Key-View orb mark">
+  <defs>
+    <radialGradient id="kvBody" cx="42%" cy="36%" r="72%">
+      <stop offset="0" stop-color="#1C3663"/>
+      <stop offset="0.55" stop-color="#0C1428"/>
+      <stop offset="1" stop-color="#050810"/>
+    </radialGradient>
+    <linearGradient id="kvRing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3366FF"/>
+      <stop offset="0.55" stop-color="#00D2FF"/>
+      <stop offset="1" stop-color="#3366FF"/>
+    </linearGradient>
+    <linearGradient id="kvKey" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.5" stop-color="#9FE7FF"/>
+      <stop offset="1" stop-color="#00D2FF"/>
+    </linearGradient>
+    <radialGradient id="kvCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#00D2FF" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#00D2FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="256" cy="256" r="248" fill="#070B16"/>
+  <circle cx="256" cy="256" r="234" fill="url(#kvBody)"/>
+  <circle cx="256" cy="256" r="239" fill="none" stroke="url(#kvRing)" stroke-width="18"/>
+  <circle cx="256" cy="256" r="192" fill="url(#kvCore)"/>
+  <circle cx="256" cy="256" r="178" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="4" stroke-dasharray="10 14"/>
+  <ellipse cx="256" cy="256" rx="198" ry="76" fill="none" stroke="url(#kvRing)" stroke-width="8" stroke-opacity="0.42" transform="rotate(28 256 256)"/>
+  <ellipse cx="256" cy="256" rx="198" ry="76" fill="none" stroke="#9B7BFF" stroke-width="7" stroke-opacity="0.32" transform="rotate(-28 256 256)"/>
+  <circle cx="256" cy="222" r="62" fill="url(#kvKey)"/>
+  <path d="M224 258 L288 258 L320 374 L192 374 Z" fill="url(#kvKey)"/>
+  <circle cx="256" cy="222" r="33" fill="#0A1020" fill-opacity="0.9"/>
+  <ellipse cx="236" cy="198" rx="18" ry="9" fill="#FFFFFF" fill-opacity="0.6" transform="rotate(-30 236 198)"/>
+  <circle cx="438" cy="148" r="14" fill="#00D2FF"/>
+  <circle cx="74" cy="356" r="12" fill="#9B7BFF"/>
+  <circle cx="390" cy="394" r="9" fill="#FFB454"/>
+</svg>

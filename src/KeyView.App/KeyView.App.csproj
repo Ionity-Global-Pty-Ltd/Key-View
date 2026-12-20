@@ -17,9 +17,9 @@
     <Authors>Johan Wilhelm van Antwerp — Ionity Global</Authors>
     <Copyright>© 2018–2026 Antwerp Designs | Ionity Global (Pty) Ltd. MIT Licensed.</Copyright>
     <Description>Key-View by Ionity Global — floating KEYS orb that shows active API / AI keys and CLI connectors on your machine, locally and privately.</Description>
-    <Version>1.0.0</Version>
-    <FileVersion>1.0.0.0</FileVersion>
-    <InformationalVersion>1.0.0-smoke</InformationalVersion>
+    <Version>1.1.0</Version>
+    <FileVersion>1.1.0.0</FileVersion>
+    <InformationalVersion>1.1.0-smart</InformationalVersion>
     <RepositoryUrl>https://github.com/Ionity-Global-Pty-Ltd/Key-View</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

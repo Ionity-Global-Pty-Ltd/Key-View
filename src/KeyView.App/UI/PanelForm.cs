@@ -5,20 +5,42 @@ using KeyView.Core.Models;
 namespace KeyView.App.UI;
 
 /// <summary>
-/// The Key-View panel: hero summary, active keys (click a row to see where it lives) and
-/// machine-wide CLI connectors. Single custom-painted surface for a crisp, flicker-free dark UI.
+/// The Key-View panel: hero summary, smart-detected credentials with a type/category dropdown filter
+/// (environment keys, AI keys, SSH keys, certificates, .env files, cloud/dev/pay/msg/db) and CLI connectors.
+/// Single custom-painted surface for a crisp, flicker-free dark UI.
 /// </summary>
 internal sealed class PanelForm : Form
 {
     private const float LogicalW = 458f;
-    private const float MaxLogicalH = 672f;
+    private const float MaxLogicalH = 700f;
     private const float HeaderH = 78f;
     private const float FooterH = 36f;
     private const float PadX = 18f;
     private const float ContentTop = HeaderH;
     private const float Gap = 7f;
 
-    private enum HitKind { None, Refresh, Close, KeyRow, CliRow, FooterLink }
+    private enum HitKind { None, Refresh, Close, ItemRow, CliRow, FooterLink, FilterButton, FilterOption }
+    private enum ItemKind { EnvKey, SshKey, Certificate, EnvFile }
+    private enum KeyFilter { All, Environments, Ai, Ssh, Certificates, EnvFiles, Cloud, DevOps, Payments, Messaging, Database }
+
+    private static readonly (KeyFilter Filter, string Label)[] Filters =
+    {
+        (KeyFilter.All, "All types"),
+        (KeyFilter.Environments, "Environments"),
+        (KeyFilter.Ai, "AI keys"),
+        (KeyFilter.Ssh, "SSH keys"),
+        (KeyFilter.Certificates, "Certificates"),
+        (KeyFilter.EnvFiles, "Env files"),
+        (KeyFilter.Cloud, "Cloud"),
+        (KeyFilter.DevOps, "DevOps & tools"),
+        (KeyFilter.Payments, "Payments"),
+        (KeyFilter.Messaging, "Messaging"),
+        (KeyFilter.Database, "Database"),
+    };
+
+    private sealed record Item(
+        ItemKind Kind, int SourceIndex, string Title, string Subtitle,
+        string ChipA, string ChipB, Color Color, Color ChipAColor, Color ChipBColor);
 
     private readonly record struct Hit(RectangleF Rect, HitKind Kind, int Index);
 
@@ -30,7 +52,10 @@ internal sealed class PanelForm : Form
     private ScanReport? _report;
     private bool _scanning;
     private string? _error;
-    private int _selKey = -1;
+    private KeyFilter _filter = KeyFilter.All;
+    private bool _filterOpen;
+    private float _filterAnchorY = ContentTop + 150f;
+    private int _selItem = -1;
     private int _selCli = -1;
     private HitKind _hoverKind = HitKind.None;
     private int _hoverIndex = -1;
@@ -90,7 +115,7 @@ internal sealed class PanelForm : Form
         _report = report;
         _scanning = false;
         _error = null;
-        if (_selKey >= report.Keys.Count) _selKey = -1;
+        _selItem = -1;
         if (_selCli >= report.Connectors.Count) _selCli = -1;
         Invalidate();
     }
@@ -103,12 +128,31 @@ internal sealed class PanelForm : Form
     }
 
     /// <summary>Used by the offline preview renderer to show the "clicked → where" detail state.</summary>
-    public void SetSelection(int keyIndex, int cliIndex)
+    public void SetSelection(int itemIndex, int cliIndex)
     {
-        _selKey = keyIndex;
+        _selItem = itemIndex;
         _selCli = cliIndex;
         Invalidate();
     }
+
+    /// <summary>Used by the offline preview renderer to open the filter dropdown.</summary>
+    public void SetFilterForPreview(KeyFilterName filter, bool openMenu)
+    {
+        _filter = filter switch
+        {
+            KeyFilterName.Environments => KeyFilter.Environments,
+            KeyFilterName.Ai => KeyFilter.Ai,
+            KeyFilterName.Ssh => KeyFilter.Ssh,
+            KeyFilterName.Certificates => KeyFilter.Certificates,
+            KeyFilterName.EnvFiles => KeyFilter.EnvFiles,
+            _ => KeyFilter.All,
+        };
+        _filterOpen = openMenu;
+        _selItem = -1;
+        Invalidate();
+    }
+
+    public enum KeyFilterName { All, Environments, Ai, Ssh, Certificates, EnvFiles }
 
     public void ShowNear(Rectangle orbBounds)
     {
@@ -162,7 +206,7 @@ internal sealed class PanelForm : Form
         for (int i = _hits.Count - 1; i >= 0; i--)
         {
             var hit = _hits[i];
-            bool isRow = hit.Kind is HitKind.KeyRow or HitKind.CliRow;
+            bool isRow = hit.Kind is HitKind.ItemRow or HitKind.CliRow;
             if (isRow && (p.Y < ContentTop || p.Y > h - FooterH)) continue;
             if (hit.Rect.Contains(p)) return hit;
         }
@@ -198,6 +242,7 @@ internal sealed class PanelForm : Form
     protected override void OnMouseWheel(MouseEventArgs e)
     {
         base.OnMouseWheel(e);
+        if (_filterOpen) { _filterOpen = false; Invalidate(); return; }
         if (_maxScroll <= 0) return;
         _scroll = Math.Clamp(_scroll - e.Delta * 0.55f, 0, Math.Max(0, _maxScroll));
         Invalidate();
@@ -207,21 +252,44 @@ internal sealed class PanelForm : Form
     {
         base.OnMouseClick(e);
         if (e.Button != MouseButtons.Left) return;
-        var hit = HitAt(Logical(e.Location));
-        if (hit is not { } h) return;
+        var p = Logical(e.Location);
+        var hit = HitAt(p);
+        if (hit is not { } h)
+        {
+            if (_filterOpen) { _filterOpen = false; Invalidate(); }
+            return;
+        }
         switch (h.Kind)
         {
             case HitKind.Refresh:
+                _filterOpen = false;
                 RescanRequested?.Invoke(this, EventArgs.Empty);
                 break;
             case HitKind.Close:
                 Hide();
                 break;
-            case HitKind.KeyRow:
-                _selKey = _selKey == h.Index ? -1 : h.Index;
+            case HitKind.FilterButton:
+                _filterOpen = !_filterOpen;
+                _hoverKind = HitKind.None;
+                _hoverIndex = -1;
+                Invalidate();
+                break;
+            case HitKind.FilterOption:
+                if (h.Index >= 0 && h.Index < Filters.Length)
+                {
+                    _filter = Filters[h.Index].Filter;
+                    _selItem = -1;
+                    _scroll = Math.Min(_scroll, 0);
+                }
+                _filterOpen = false;
+                Invalidate();
+                break;
+            case HitKind.ItemRow:
+                _selItem = _selItem == h.Index ? -1 : h.Index;
                 Invalidate();
                 break;
             case HitKind.CliRow:
+                _filterOpen = false;
                 _selCli = _selCli == h.Index ? -1 : h.Index;
                 Invalidate();
                 break;
@@ -230,6 +298,135 @@ internal sealed class PanelForm : Form
                 break;
         }
     }
+
+    // ------------------------------------------------------------------ Filtering
+
+    private static bool MatchesKey(KeyFilter filter, KeyCategory category) => filter switch
+    {
+        KeyFilter.All => true,
+        KeyFilter.Environments => true,
+        KeyFilter.Ai => category == KeyCategory.Ai,
+        KeyFilter.Cloud => category == KeyCategory.Cloud,
+        KeyFilter.DevOps => category == KeyCategory.DevOps,
+        KeyFilter.Payments => category == KeyCategory.Payments,
+        KeyFilter.Messaging => category == KeyCategory.Messaging,
+        KeyFilter.Database => category == KeyCategory.Database,
+        _ => false,
+    };
+
+    private static int CountFor(ScanReport? r, KeyFilter f)
+    {
+        if (r is null) return 0;
+        return f switch
+        {
+            KeyFilter.All => r.TotalCredentialCount,
+            KeyFilter.Environments => r.Keys.Count,
+            KeyFilter.Ai => r.Keys.Count(k => k.Category == KeyCategory.Ai),
+            KeyFilter.Ssh => r.SshKeys.Count,
+            KeyFilter.Certificates => r.Certificates.Count,
+            KeyFilter.EnvFiles => r.EnvironmentFiles.Count,
+            KeyFilter.Cloud => r.Keys.Count(k => k.Category == KeyCategory.Cloud),
+            KeyFilter.DevOps => r.Keys.Count(k => k.Category == KeyCategory.DevOps),
+            KeyFilter.Payments => r.Keys.Count(k => k.Category == KeyCategory.Payments),
+            KeyFilter.Messaging => r.Keys.Count(k => k.Category == KeyCategory.Messaging),
+            KeyFilter.Database => r.Keys.Count(k => k.Category == KeyCategory.Database),
+            _ => 0,
+        };
+    }
+
+    private static Color FilterColor(KeyFilter f) => f switch
+    {
+        KeyFilter.All => Theme.Cyan,
+        KeyFilter.Environments => Color.FromArgb(0x9F, 0xB3, 0xD1),
+        KeyFilter.Ai => Theme.Cyan,
+        KeyFilter.Ssh => Theme.SshColor,
+        KeyFilter.Certificates => Theme.CertColor,
+        KeyFilter.EnvFiles => Theme.EnvFileColor,
+        KeyFilter.Cloud => Theme.CategoryColor(KeyCategory.Cloud),
+        KeyFilter.DevOps => Theme.CategoryColor(KeyCategory.DevOps),
+        KeyFilter.Payments => Theme.CategoryColor(KeyCategory.Payments),
+        KeyFilter.Messaging => Theme.CategoryColor(KeyCategory.Messaging),
+        KeyFilter.Database => Theme.CategoryColor(KeyCategory.Database),
+        _ => Theme.Muted,
+    };
+
+    private static string FilterLabel(KeyFilter f)
+    {
+        foreach (var x in Filters) if (x.Filter == f) return x.Label;
+        return "All types";
+    }
+
+    private List<Item> BuildItems(ScanReport? r)
+    {
+        var list = new List<Item>();
+        if (r is null) return list;
+
+        for (int i = 0; i < r.Keys.Count; i++)
+        {
+            var k = r.Keys[i];
+            if (!MatchesKey(_filter, k.Category)) continue;
+            var sub = k.Provider ?? (k.Category == KeyCategory.Environment ? "Environment variable" : Theme.CategoryLabel(k.Category));
+            var color = Theme.CategoryColor(k.Category);
+            list.Add(new Item(ItemKind.EnvKey, i, k.Name, sub, Theme.ScopeLabel(k.Scope), Theme.CategoryLabel(k.Category), color, Theme.Muted, color));
+        }
+
+        if (_filter is KeyFilter.All or KeyFilter.Ssh)
+        {
+            for (int i = 0; i < r.SshKeys.Count; i++)
+            {
+                var s = r.SshKeys[i];
+                var sub = s.Comment is null ? s.Algorithm : $"{s.Algorithm} · {s.Comment}";
+                var chipA = s.HasPrivateKey ? "PRIVATE" : "PUBLIC";
+                list.Add(new Item(ItemKind.SshKey, i, s.Name, sub, chipA, "SSH", Theme.SshColor, Theme.Muted, Theme.SshColor));
+            }
+        }
+
+        if (_filter is KeyFilter.All or KeyFilter.Certificates)
+        {
+            for (int i = 0; i < r.Certificates.Count; i++)
+            {
+                var c = r.Certificates[i];
+                string sub;
+                if (c.Format == "PKCS#12") sub = "PKCS#12 container · not unlocked";
+                else if (c.IsExpired) sub = $"EXPIRED · {ShortIssuer(c.Issuer)}";
+                else sub = $"{c.DaysRemaining ?? 0} days left · {ShortIssuer(c.Issuer)}";
+                var chipA = c.IsExpired ? "EXPIRED" : "VALID";
+                var chipAColor = c.IsExpired ? Theme.Pink : Theme.Green;
+                list.Add(new Item(ItemKind.Certificate, i, c.Name, sub, chipA, "CERT", Theme.CertColor, chipAColor, Theme.CertColor));
+            }
+        }
+
+        if (_filter is KeyFilter.All or KeyFilter.EnvFiles)
+        {
+            for (int i = 0; i < r.EnvironmentFiles.Count; i++)
+            {
+                var e = r.EnvironmentFiles[i];
+                var dir = e.Directory;
+                list.Add(new Item(ItemKind.EnvFile, i, e.Name, dir, $"{e.VariableCount} VARS", "ENV FILE", Theme.EnvFileColor, Theme.Muted, Theme.EnvFileColor));
+            }
+        }
+
+        return list;
+    }
+
+    private static string ShortIssuer(string issuer)
+    {
+        if (string.IsNullOrWhiteSpace(issuer)) return "Unknown issuer";
+        var m = System.Text.RegularExpressions.Regex.Match(issuer, @"CN=([^,]+)");
+        return m.Success ? m.Groups[1].Value.Trim() : issuer;
+    }
+
+    private static string EmptyMessage(KeyFilter f, bool scanning) => scanning
+        ? "Scanning environment…"
+        : f switch
+        {
+            KeyFilter.Ssh => "No SSH keys found in ~/.ssh.",
+            KeyFilter.Certificates => "No certificates found in your store or common folders.",
+            KeyFilter.EnvFiles => "No .env files found in common project folders.",
+            KeyFilter.Ai => "No AI provider keys found in your environment.",
+            KeyFilter.All or KeyFilter.Environments => "No active keys found in your environment.",
+            _ => $"No {FilterLabel(f).ToLowerInvariant()} keys found in your environment.",
+        };
 
     // ------------------------------------------------------------------ Paint
 
@@ -248,7 +445,6 @@ internal sealed class PanelForm : Form
         g.Clear(Theme.Bg);
         g.ScaleTransform(s, s);
 
-        // Obsidian-glass body
         var bodyRect = new RectangleF(0, 0, w, h);
         using (var bodyPath = Theme.RoundRect(bodyRect, 20f))
         using (var bodyBrush = new LinearGradientBrush(new RectangleF(0, 0, w, h), Theme.PanelTop, Theme.PanelBottom, 90f))
@@ -266,55 +462,54 @@ internal sealed class PanelForm : Form
         // ---------------------------------------------------------- Hero
         DrawHero(g, w, ref y, cardX, cardW);
 
-        // ---------------------------------------------------------- Active keys
-        var keys = _report?.Keys ?? Array.Empty<KeyFinding>();
-        DrawSectionHeader(g, w, ref y, "ACTIVE KEYS", $"{keys.Count} {(keys.Count == 1 ? "KEY" : "KEYS")}", Theme.Cyan);
+        // ---------------------------------------------------------- Smart keys section
+        var items = BuildItems(_report);
+        _filterAnchorY = y;
+        DrawKeysSectionHeader(g, w, ref y, items.Count);
 
-        if (keys.Count == 0)
+        if (items.Count == 0)
         {
-            DrawEmpty(g, new RectangleF(cardX, y, cardW, 48f),
-                _scanning ? "Scanning environment…" : "No active API / AI keys found in your environment.");
+            DrawEmpty(g, new RectangleF(cardX, y, cardW, 48f), EmptyMessage(_filter, _scanning));
             y += 48f + 14f;
         }
         else
         {
-            for (int i = 0; i < keys.Count; i++)
+            for (int i = 0; i < items.Count; i++)
             {
-                var k = keys[i];
-                bool sel = _selKey == i;
-                bool hov = _hoverKind == HitKind.KeyRow && _hoverIndex == i;
-                var row = new RectangleF(cardX, y, cardW, 40f);
+                var it = items[i];
+                bool sel = _selItem == i;
+                bool hov = _hoverKind == HitKind.ItemRow && _hoverIndex == i;
+                var row = new RectangleF(cardX, y, cardW, 46f);
                 DrawRowBackground(g, row, sel, hov);
 
-                var catColor = Theme.CategoryColor(k.Category);
-                using (var glow = new SolidBrush(Theme.Alpha(catColor, 40))) g.FillEllipse(glow, row.X + 10.5f, row.Y + 13.5f, 13f, 13f);
-                using (var dot = new SolidBrush(catColor)) g.FillEllipse(dot, row.X + 13f, row.Y + 16f, 8f, 8f);
+                using (var glow = new SolidBrush(Theme.Alpha(it.Color, 40))) g.FillEllipse(glow, row.X + 10.5f, row.Y + 16.5f, 13f, 13f);
+                using (var dot = new SolidBrush(it.Color)) g.FillEllipse(dot, row.X + 13f, row.Y + 19f, 8f, 8f);
 
                 var chipFont = Theme.Ui(8.8f, FontStyle.Bold);
-                string catText = Theme.CategoryLabel(k.Category);
-                string scopeText = Theme.ScopeLabel(k.Scope);
-                float catW = Theme.Measure(g, catText, chipFont) + 14f;
-                float scopeW = Theme.Measure(g, scopeText, chipFont) + 14f;
-                var catRect = new RectangleF(row.Right - 10f - catW, row.Y + 11f, catW, 18f);
-                Theme.FillRound(g, catRect, 9f, Theme.Alpha(catColor, 24), Theme.Alpha(catColor, 90), 1f);
-                Theme.TextCentered(g, catText, chipFont, catColor, catRect);
-                var scopeRect = new RectangleF(catRect.X - 6f - scopeW, row.Y + 11f, scopeW, 18f);
-                Theme.FillRound(g, scopeRect, 9f, Color.FromArgb(0x0C, 0x14, 0x26), Theme.Stroke, 1f);
-                Theme.TextCentered(g, scopeText, chipFont, Theme.Muted, scopeRect);
+                float chipBw = Theme.Measure(g, it.ChipB, chipFont) + 14f;
+                float chipAw = Theme.Measure(g, it.ChipA, chipFont) + 14f;
+                var chipBRect = new RectangleF(row.Right - 10f - chipBw, row.Y + 14f, chipBw, 18f);
+                Theme.FillRound(g, chipBRect, 9f, Theme.Alpha(it.ChipBColor, 24), Theme.Alpha(it.ChipBColor, 90), 1f);
+                Theme.TextCentered(g, it.ChipB, chipFont, it.ChipBColor, chipBRect);
+                var chipARect = new RectangleF(chipBRect.X - 6f - chipAw, row.Y + 14f, chipAw, 18f);
+                Theme.FillRound(g, chipARect, 9f, Color.FromArgb(0x0C, 0x14, 0x26), Theme.Stroke, 1f);
+                Theme.TextCentered(g, it.ChipA, chipFont, it.ChipAColor, chipARect);
 
-                var nameFont = Theme.Mono(12.2f, FontStyle.Bold);
-                float nameX = row.X + 30f;
-                float nameMax = scopeRect.X - 8f - nameX;
-                var name = Theme.Ellipsize(g, k.Name, nameFont, Math.Max(48f, nameMax));
-                Theme.Text(g, name, nameFont, Theme.Ink, nameX, row.Y + 12.5f);
+                float textX = row.X + 30f;
+                float textMax = chipARect.X - 8f - textX;
+                var titleFont = it.Kind == ItemKind.Certificate ? Theme.Ui(12.4f, FontStyle.Bold) : Theme.Mono(12.0f, FontStyle.Bold);
+                var subFont = Theme.Ui(10.4f);
+                Theme.Text(g, Theme.Ellipsize(g, it.Title, titleFont, Math.Max(48f, textMax)), titleFont, Theme.Ink, textX, row.Y + 7.5f);
+                var subText = it.Kind == ItemKind.EnvFile ? Theme.EllipsizePath(g, it.Subtitle, subFont, Math.Max(48f, textMax)) : Theme.Ellipsize(g, it.Subtitle, subFont, Math.Max(48f, textMax));
+                Theme.Text(g, subText, subFont, Theme.Muted, textX, row.Y + 24.5f);
 
-                _hits.Add(new Hit(row, HitKind.KeyRow, i));
-                y += 40f + Gap;
+                _hits.Add(new Hit(row, HitKind.ItemRow, i));
+                y += 46f + Gap;
 
-                if (sel)
+                if (sel && _report is not null)
                 {
-                    DrawKeyDetail(g, k, new RectangleF(cardX + 2f, y, cardW - 4f, 104f));
-                    y += 104f + Gap + 3f;
+                    float dh = DrawItemDetail(g, it, _report, cardX + 2f, y, cardW - 4f);
+                    y += dh + Gap + 3f;
                 }
             }
             y += 12f;
@@ -341,7 +536,6 @@ internal sealed class PanelForm : Form
                 var row = new RectangleF(cardX, y, cardW, 44f);
                 DrawRowBackground(g, row, sel, hov);
 
-                // Status light
                 float dotCx = row.X + 20f, dotCy = row.Y + 22f;
                 if (c.Active)
                 {
@@ -364,7 +558,6 @@ internal sealed class PanelForm : Form
                 var statusColor = c.Active ? Color.FromArgb(0xA9, 0xC7, 0xDD) : Theme.Dim;
                 Theme.Text(g, Theme.Ellipsize(g, c.Status, statusFont, textMax), statusFont, statusColor, textX, row.Y + 23.5f);
 
-                // Caret
                 float cx = row.Right - 20f, cy = row.Y + 22f;
                 using (var caret = new Pen(sel ? Theme.Cyan : Theme.Muted, 1.6f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
                 {
@@ -397,7 +590,7 @@ internal sealed class PanelForm : Form
         using (var footerFill = new SolidBrush(Color.FromArgb(0x07, 0x0B, 0x15))) g.FillRectangle(footerFill, 1f, contentBottom, w - 2f, FooterH - 1f);
         using (var line = new Pen(Theme.Stroke, 1f)) g.DrawLine(line, 16f, contentBottom, w - 16f, contentBottom);
         var footFont = Theme.Ui(9.4f);
-            Theme.Text(g, $"Key-View v{AppInfo.Version} · MIT License · © 2026 Ionity Global (Pty) Ltd", footFont, Theme.Dim, 18f, contentBottom + 12f);
+        Theme.Text(g, $"Key-View v{AppInfo.Version} · MIT License · © 2026 Ionity Global (Pty) Ltd", footFont, Theme.Dim, 18f, contentBottom + 12f);
         var linkFont = Theme.Ui(9.6f, FontStyle.Bold);
         {
             const string link = "key-scan.ionity.co.za";
@@ -410,6 +603,9 @@ internal sealed class PanelForm : Form
 
         // Outer border on top
         Theme.DrawRoundOutline(g, new RectangleF(0.5f, 0.5f, w - 1f, h - 1f), 20f, Theme.Stroke, 1f);
+
+        // Dropdown overlay (always on top, hits added last so they win hit-testing)
+        if (_filterOpen) DrawFilterMenu(g, w, h, contentBottom);
     }
 
     // ------------------------------------------------------------------ Sections
@@ -419,7 +615,6 @@ internal sealed class PanelForm : Form
         var hero = new RectangleF(cardX, y, cardW, 112f);
         Theme.FillRoundGradient(g, hero, 16f, Color.FromArgb(0x11, 0x1A, 0x30), Color.FromArgb(0x0B, 0x12, 0x24), Theme.Stroke, 1f);
 
-        // Decorative orbit arcs (clipped to the card)
         var clip = g.Save();
         using (var heroPath = Theme.RoundRect(hero, 16f)) g.SetClip(heroPath, CombineMode.Intersect);
         using (var deco = new Pen(Color.FromArgb(26, 0x00, 0xD2, 0xFF), 1.2f))
@@ -431,7 +626,6 @@ internal sealed class PanelForm : Form
             g.FillEllipse(decoDot, hero.Right - 24f, hero.Y + 19f, 5f, 5f);
         g.Restore(clip);
 
-        // Ring gauge
         float rcx = hero.X + 58f, rcy = hero.Y + 56f;
         var ring = new RectangleF(rcx - 34f, rcy - 34f, 68f, 68f);
         using (var basePen = new Pen(Color.FromArgb(0x18, 0x28, 0x44), 5f)) g.DrawEllipse(basePen, ring);
@@ -444,51 +638,107 @@ internal sealed class PanelForm : Form
         using (var disc = new SolidBrush(Color.FromArgb(0x0A, 0x11, 0x21))) g.FillEllipse(disc, ring.X + 6.5f, ring.Y + 6.5f, 55f, 55f);
         var countFont = Theme.Ui(26f, FontStyle.Bold);
         {
-            string countText = _report is null ? "—" : _report.ActiveKeyCount.ToString();
+            string countText = _report is null ? "—" : _report.TotalCredentialCount.ToString();
             Theme.TextCentered(g, countText, countFont, Theme.Ink, new RectangleF(ring.X, ring.Y + 3f, ring.Width, 62f));
         }
 
-        // Texts
         float tx = hero.X + 112f;
         float avail = hero.Right - 16f - tx;
         var eyebrow = Theme.Ui(10f, FontStyle.Bold);
-            Theme.Spaced(g, "ACTIVE KEYS", eyebrow, Color.FromArgb(0x7F, 0xE3, 0xFF), tx, hero.Y + 16f, 1.7f);
+        Theme.Spaced(g, "ACTIVE KEYS", eyebrow, Color.FromArgb(0x7F, 0xE3, 0xFF), tx, hero.Y + 14f, 1.7f);
 
-        int activeKeys = _report?.ActiveKeyCount ?? 0;
-        var big = Theme.Ui(21f, FontStyle.Bold);
+        int total = _report?.TotalCredentialCount ?? 0;
+        var big = Theme.Ui(20f, FontStyle.Bold);
         {
             string bigText = _report is null
                 ? (_scanning ? "Scanning…" : "No data yet")
-                : $"{activeKeys} active key{(activeKeys == 1 ? "" : "s")}";
-            Theme.Text(g, Theme.Ellipsize(g, bigText, big, avail), big, Theme.Ink, tx, hero.Y + 33f);
+                : $"{total} active key{(total == 1 ? "" : "s")}";
+            Theme.Text(g, Theme.Ellipsize(g, bigText, big, avail), big, Theme.Ink, tx, hero.Y + 30f);
         }
 
         int ai = _report?.AiKeyCount ?? 0;
+        int ssh = _report?.SshKeyCount ?? 0;
+        int certs = _report?.CertificateCount ?? 0;
+        int envFiles = _report?.EnvironmentFileCount ?? 0;
         int actCli = _report?.ActiveConnectorCount ?? 0;
         int instCli = _report?.InstalledConnectorCount ?? 0;
-        var sub = Theme.Ui(11.4f);
+        var sub = Theme.Ui(11.0f);
         {
-            string subText = $"{ai} AI provider key{(ai == 1 ? "" : "s")} · {actCli} of {instCli} CLI connector{(instCli == 1 ? "" : "s")} active";
-            Theme.Text(g, Theme.Ellipsize(g, subText, sub, avail), sub, Theme.Muted, tx, hero.Y + 63f);
+            string subText = $"{ai} AI · {ssh} SSH · {certs} certs · {envFiles} env files · {actCli}/{instCli} CLI active";
+            Theme.Text(g, Theme.Ellipsize(g, subText, sub, avail), sub, Theme.Muted, tx, hero.Y + 58f);
         }
         var status = Theme.Ui(10f);
         {
             string statusText;
             Color statusColor;
-            if (_scanning) { statusText = "Scanning local environment…"; statusColor = Theme.Cyan; }
+            if (_scanning) { statusText = "Smart scanning local environment…"; statusColor = Theme.Cyan; }
             else if (_error is not null) { statusText = _error; statusColor = Theme.Pink; }
-            else if (_report is not null) { statusText = $"Scanned {_report.ScannedAt:HH:mm:ss} · 100% local · values never shown"; statusColor = Theme.Dim; }
+            else if (_report is not null) { statusText = $"Smart scan {_report.ScannedAt:HH:mm:ss} · 100% local · values never shown"; statusColor = Theme.Dim; }
             else { statusText = "Waiting for first scan"; statusColor = Theme.Dim; }
-            Theme.Text(g, Theme.Ellipsize(g, statusText, status, avail), status, statusColor, tx, hero.Y + 85f);
+            Theme.Text(g, Theme.Ellipsize(g, statusText, status, avail), status, statusColor, tx, hero.Y + 83f);
         }
 
         y += 112f + 18f;
     }
 
+    private void DrawKeysSectionHeader(Graphics g, float w, ref float y, int shownCount)
+    {
+        var titleFont = Theme.Ui(10f, FontStyle.Bold);
+        Theme.Spaced(g, "KEYS & CREDENTIALS", titleFont, Theme.Muted, PadX + 2f, y + 4f, 1.5f);
+
+        var pillFont = Theme.Ui(9.4f, FontStyle.Bold);
+        string text = $"{FilterLabel(_filter)} · {shownCount} ▾";
+        float pw = Theme.Measure(g, text, pillFont) + 20f;
+        var pr = new RectangleF(w - PadX - pw, y - 3f, pw, 24f);
+        bool hot = _hoverKind == HitKind.FilterButton || _filterOpen;
+        Theme.FillRound(g, pr, 12f, hot || _filterOpen ? Color.FromArgb(0x15, 0x2C, 0x4A) : Color.FromArgb(0x11, 0x1E, 0x38),
+            _filterOpen ? Theme.Alpha(Theme.Cyan, 170) : Color.FromArgb(0x22, 0x3D, 0x66), 1f);
+        Theme.TextCentered(g, text, pillFont, _filterOpen ? Color.White : Theme.Cyan, pr);
+        _hits.Add(new Hit(new RectangleF(pr.X - 2f, pr.Y - 2f, pr.Width + 4f, pr.Height + 4f), HitKind.FilterButton, 0));
+
+        y += 29f;
+    }
+
+    private void DrawFilterMenu(Graphics g, float w, float h, float contentBottom)
+    {
+        const float menuW = 214f, itemH = 28f, pad = 6f;
+        float menuH = pad * 2 + Filters.Length * itemH;
+        float x = w - PadX - menuW;
+        float y = Math.Clamp(_filterAnchorY + 26f, ContentTop + 6f, Math.Max(ContentTop + 6f, contentBottom - menuH - 6f));
+
+        Theme.FillRound(g, new RectangleF(x - 3f, y - 3f, menuW + 6f, menuH + 6f), 15f, Theme.Alpha(Theme.Cyan, 16));
+        Theme.FillRound(g, new RectangleF(x, y, menuW, menuH), 12f, Color.FromArgb(0x0C, 0x15, 0x29), Theme.Alpha(Theme.Cyan, 120), 1f);
+
+        var labelFont = Theme.Ui(11f);
+        var labelBold = Theme.Ui(11f, FontStyle.Bold);
+        var countFont = Theme.Ui(10f, FontStyle.Bold);
+        for (int i = 0; i < Filters.Length; i++)
+        {
+            var (filter, label) = Filters[i];
+            var row = new RectangleF(x + pad, y + pad + i * itemH, menuW - pad * 2, itemH);
+            bool selected = _filter == filter;
+            bool hover = _hoverKind == HitKind.FilterOption && _hoverIndex == i;
+            if (selected) Theme.FillRound(g, row, 8f, Theme.RowSel, Theme.Alpha(Theme.Cyan, 90), 1f);
+            else if (hover) Theme.FillRound(g, row, 8f, Theme.CardHi, null, 0f);
+
+            var color = FilterColor(filter);
+            using (var dot = new SolidBrush(color)) g.FillEllipse(dot, row.X + 10f, row.Y + 10.5f, 7f, 7f);
+            Theme.Text(g, label, selected ? labelBold : labelFont, selected ? Theme.Ink : (hover ? Theme.Ink : Color.FromArgb(0xC3, 0xD2, 0xE9)), row.X + 26f, row.Y + 7f);
+            int count = CountFor(_report, filter);
+            string countText = count.ToString();
+            float cw = Theme.Measure(g, countText, countFont) + 14f;
+            var cr = new RectangleF(row.Right - 8f - cw, row.Y + 5f, cw, 18f);
+            Theme.FillRound(g, cr, 9f, Color.FromArgb(0x11, 0x1C, 0x34), Theme.Stroke, 1f);
+            Theme.TextCentered(g, countText, countFont, selected ? Theme.Cyan : Theme.Muted, cr);
+
+            _hits.Add(new Hit(row, HitKind.FilterOption, i));
+        }
+    }
+
     private static void DrawSectionHeader(Graphics g, float w, ref float y, string title, string pillText, Color pillColor)
     {
         var titleFont = Theme.Ui(10f, FontStyle.Bold);
-            Theme.Spaced(g, title, titleFont, Theme.Muted, PadX + 2f, y + 3f, 1.5f);
+        Theme.Spaced(g, title, titleFont, Theme.Muted, PadX + 2f, y + 3f, 1.5f);
         var pillFont = Theme.Ui(9.4f, FontStyle.Bold);
         {
             float pw = Theme.Measure(g, pillText, pillFont) + 18f;
@@ -517,26 +767,106 @@ internal sealed class PanelForm : Form
     {
         var labFont = Theme.Ui(10f);
         Theme.Text(g, label, labFont, Theme.Muted, x, y);
-        var valFont = mono ? Theme.Mono(10.5f) : Theme.Ui(10.3f);
-        float vx = x + 66f;
+        var valFont = mono ? Theme.Mono(10.3f) : Theme.Ui(10.2f);
+        float vx = x + 72f;
         Theme.Text(g, Theme.Ellipsize(g, value, valFont, right - vx), valFont, Theme.Ink, vx, y);
     }
 
-    private static void DrawKeyDetail(Graphics g, KeyFinding k, RectangleF det)
+    private static void DrawDetailCard(Graphics g, RectangleF det)
     {
         Theme.FillRound(g, det, 11f, Color.FromArgb(0x0B, 0x13, 0x24), Color.FromArgb(0x1F, 0x3A, 0x62), 1f);
-        float x = det.X + 14f, y = det.Y + 10f;
-        var where = Theme.Ui(8.8f, FontStyle.Bold); Theme.Spaced(g, "WHERE", where, Theme.Cyan, x, y, 1.5f);
-        y += 18f;
-        DrawKeyValue(g, x, y, det.Right - 12f, "Location", k.Source, mono: true);
-        y += 17f;
-        DrawKeyValue(g, x, y, det.Right - 12f, "Scope", Theme.ScopeDescription(k.Scope), mono: false);
-        y += 17f;
-        var valueText = $"••••••••  {k.ValueLength} chars · fingerprint {k.Fingerprint}" + (k.Provider is null ? "" : $" · {k.Provider}");
-        DrawKeyValue(g, x, y, det.Right - 12f, "Value", valueText, mono: false);
-        y += 19f;
+        var where = Theme.Ui(8.8f, FontStyle.Bold);
+        Theme.Spaced(g, "WHERE", where, Theme.Cyan, det.X + 14f, det.Y + 10f, 1.5f);
+    }
+
+    private static float DrawItemDetail(Graphics g, Item it, ScanReport r, float x, float y, float width)
+    {
+        switch (it.Kind)
+        {
+            case ItemKind.EnvKey:
+                return DrawEnvKeyDetail(g, r.Keys[it.SourceIndex], x, y, width);
+            case ItemKind.SshKey:
+                return DrawSshDetail(g, r.SshKeys[it.SourceIndex], x, y, width);
+            case ItemKind.Certificate:
+                return DrawCertDetail(g, r.Certificates[it.SourceIndex], x, y, width);
+            default:
+                return DrawEnvFileDetail(g, r.EnvironmentFiles[it.SourceIndex], x, y, width);
+        }
+    }
+
+    private static float DrawEnvKeyDetail(Graphics g, KeyFinding k, float x, float y, float width)
+    {
+        bool hasProvider = !string.IsNullOrEmpty(k.Provider);
+        float h = 104f + (hasProvider ? 17f : 0f);
+        var det = new RectangleF(x, y, width, h);
+        DrawDetailCard(g, det);
+        float cx = det.X + 14f, cy = det.Y + 28f, right = det.Right - 12f;
+        DrawKeyValue(g, cx, cy, right, "Location", k.Source, mono: true); cy += 17f;
+        DrawKeyValue(g, cx, cy, right, "Scope", Theme.ScopeDescription(k.Scope), mono: false); cy += 17f;
+        var valueText = $"••••••••  {k.ValueLength} chars · fingerprint {k.Fingerprint}";
+        DrawKeyValue(g, cx, cy, right, "Value", valueText, mono: false); cy += 17f;
+        if (hasProvider)
+        {
+            DrawKeyValue(g, cx, cy, right, "Detected", k.Provider!, mono: false); cy += 17f;
+        }
         var note = Theme.Ui(9.5f);
-        Theme.Text(g, "Values are never shown, stored or transmitted.", note, Theme.Dim, x, y);
+        Theme.Text(g, "Values are never shown, stored or transmitted.", note, Theme.Dim, cx, cy);
+        return h;
+    }
+
+    private static float DrawSshDetail(Graphics g, SshKeyFinding s, float x, float y, float width)
+    {
+        bool hasComment = !string.IsNullOrEmpty(s.Comment);
+        float h = 104f + (hasComment ? 17f : 0f);
+        var det = new RectangleF(x, y, width, h);
+        DrawDetailCard(g, det);
+        float cx = det.X + 14f, cy = det.Y + 28f, right = det.Right - 12f;
+        DrawKeyValue(g, cx, cy, right, "Location", s.Path, mono: true); cy += 17f;
+        string keyLine = s.HasPrivateKey
+            ? $"{s.Algorithm} private key ({(s.Encrypted ? "encrypted" : "unencrypted")}) · {(s.HasPublicKey ? "public key present" : "no .pub file")}"
+            : $"{s.Algorithm} public key only";
+        DrawKeyValue(g, cx, cy, right, "Key", keyLine, mono: false); cy += 17f;
+        DrawKeyValue(g, cx, cy, right, "Fingerprint", string.IsNullOrEmpty(s.Fingerprint) ? "— (no public key to fingerprint)" : s.Fingerprint, mono: true); cy += 17f;
+        if (hasComment)
+        {
+            DrawKeyValue(g, cx, cy, right, "Comment", s.Comment!, mono: false); cy += 17f;
+        }
+        var note = Theme.Ui(9.5f);
+        Theme.Text(g, "Private key material is never read beyond its header or displayed.", note, Theme.Dim, cx, cy);
+        return h;
+    }
+
+    private static float DrawCertDetail(Graphics g, CertificateFinding c, float x, float y, float width)
+    {
+        const float h = 106f;
+        var det = new RectangleF(x, y, width, h);
+        DrawDetailCard(g, det);
+        float cx = det.X + 14f, cy = det.Y + 28f, right = det.Right - 12f;
+        DrawKeyValue(g, cx, cy, right, "Store", c.Source == "Certificate file" ? "File" : "Windows certificate store", mono: false); cy += 17f;
+        DrawKeyValue(g, cx, cy, right, "Location", c.Location, mono: true); cy += 17f;
+        string valid = c.NotAfter is null
+            ? "Container not unlocked — open in certificate manager"
+            : $"{c.NotBefore:yyyy-MM-dd} → {c.NotAfter:yyyy-MM-dd} · {(c.IsExpired ? "EXPIRED" : $"{c.DaysRemaining} days left")}";
+        DrawKeyValue(g, cx, cy, right, "Valid", valid, mono: false); cy += 17f;
+        DrawKeyValue(g, cx, cy, right, "Thumbprint", string.IsNullOrEmpty(c.Thumbprint) ? "—" : c.Thumbprint, mono: true); cy += 17f;
+        var note = Theme.Ui(9.5f);
+        Theme.Text(g, "Certificate metadata only — key material is never exported.", note, Theme.Dim, cx, cy);
+        return h;
+    }
+
+    private static float DrawEnvFileDetail(Graphics g, EnvironmentFileFinding e, float x, float y, float width)
+    {
+        const float h = 106f;
+        var det = new RectangleF(x, y, width, h);
+        DrawDetailCard(g, det);
+        float cx = det.X + 14f, cy = det.Y + 28f, right = det.Right - 12f;
+        DrawKeyValue(g, cx, cy, right, "Location", e.Path, mono: true); cy += 17f;
+        string vars = string.Join(", ", e.VariableNames) + (e.VariableCount > e.VariableNames.Count ? " …" : "");
+        DrawKeyValue(g, cx, cy, right, "Variables", vars, mono: false); cy += 17f;
+        DrawKeyValue(g, cx, cy, right, "Updated", e.Modified == DateTimeOffset.MinValue ? "—" : e.Modified.ToString("yyyy-MM-dd HH:mm"), mono: false); cy += 17f;
+        var note = Theme.Ui(9.5f);
+        Theme.Text(g, "Variable names only — values are never stored or shown.", note, Theme.Dim, cx, cy);
+        return h;
     }
 
     private static float DrawCliDetail(Graphics g, CliConnector c, RectangleF det, float width)
@@ -554,7 +884,8 @@ internal sealed class PanelForm : Form
 
         Theme.FillRound(g, det, 11f, Color.FromArgb(0x0B, 0x13, 0x24), Color.FromArgb(0x1F, 0x3A, 0x62), 1f);
         float y = det.Y + 10f;
-        var where = Theme.Ui(8.8f, FontStyle.Bold); Theme.Spaced(g, "WHERE", where, Theme.Cyan, x, y, 1.5f);
+        var where = Theme.Ui(8.8f, FontStyle.Bold);
+        Theme.Spaced(g, "WHERE", where, Theme.Cyan, x, y, 1.5f);
         y += 18f;
 
         Theme.Text(g, "Executable", labFont, Theme.Muted, x, y);
@@ -607,10 +938,11 @@ internal sealed class PanelForm : Form
         if (_orbMark is not null) g.DrawImage(_orbMark, 18f, 21f, 36f, 36f);
         else if (_nodeMark is not null) g.DrawImage(_nodeMark, 18f, 21f, 36f, 36f);
 
-        var title = Theme.Ui(19f, FontStyle.Bold); Theme.Text(g, "Key-View", title, Theme.Ink, 64f, 17f);
-        var sub = Theme.Ui(10.8f); Theme.Text(g, "by Ionity Global", sub, Theme.Muted, 64.5f, 43f);
+        var title = Theme.Ui(19f, FontStyle.Bold);
+        Theme.Text(g, "Key-View", title, Theme.Ink, 64f, 17f);
+        var sub = Theme.Ui(10.8f);
+        Theme.Text(g, "by Ionity Global", sub, Theme.Muted, 64.5f, 43f);
 
-        // Refresh button
         float rcx = w - 66f, rcy = 38f;
         bool refreshHot = _hoverKind == HitKind.Refresh;
         Theme.FillRound(g, new RectangleF(rcx - 14f, rcy - 14f, 28f, 28f), 14f, refreshHot ? Theme.CardHi : Theme.Card, refreshHot ? Theme.StrokeHi : Theme.Stroke, 1f);
@@ -623,7 +955,6 @@ internal sealed class PanelForm : Form
         }
         _hits.Add(new Hit(new RectangleF(rcx - 16f, rcy - 16f, 32f, 32f), HitKind.Refresh, 0));
 
-        // Close button
         float xcx = w - 30f, xcy = 38f;
         bool closeHot = _hoverKind == HitKind.Close;
         Theme.FillRound(g, new RectangleF(xcx - 14f, xcy - 14f, 28f, 28f), 14f, closeHot ? Theme.CardHi : Theme.Card, closeHot ? Theme.StrokeHi : Theme.Stroke, 1f);

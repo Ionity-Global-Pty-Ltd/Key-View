@@ -42,7 +42,10 @@ public class KeyClassifierTests
     [InlineData("SLACK_BOT_TOKEN", KeyCategory.Messaging)]
     [InlineData("GITHUB_TOKEN", KeyCategory.DevOps)]
     [InlineData("VERCEL_TOKEN", KeyCategory.DevOps)]
-    [InlineData("INOT_MCP_TOKEN", KeyCategory.Other)]
+    [InlineData("INOT_MCP_TOKEN", KeyCategory.Environment)]
+    [InlineData("DATABASE_URL", KeyCategory.Database)]
+    [InlineData("POSTGRES_PASSWORD", KeyCategory.Database)]
+    [InlineData("REDIS_URL", KeyCategory.Database)]
     public void Categories_are_assigned(string name, KeyCategory expected) => Assert.Equal(expected, KeyClassifier.Categorize(name));
 
     [Fact]

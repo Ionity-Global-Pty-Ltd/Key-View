@@ -142,8 +142,8 @@ internal sealed class AboutForm : Form
         // Feature bullets
         var bullets = new (string Text, Color Dot)[]
         {
+            ("Smart detection: env keys, AI keys, SSH keys, certificates & .env files", Theme.Cyan),
             ("100% local — values are never shown, stored or transmitted", Theme.Green),
-            ("Keys counted across User, Machine and Session scopes", Theme.Cyan),
             ("CLI connectors detected offline — no commands are executed", Theme.Violet),
             ($"Open source under the MIT License · {AppInfo.Codename}", Theme.Amber),
         };

@@ -1,4 +1,4 @@
-// Renders the Key-View orb mark + official Ionity node mark into PNG/ICO assets.
+// Renders the Key-View orb mark + official Ionity node mark into PNG/ICO assets and the Linux icon pack.
 // Usage: node tools/make-icons.mjs <repoRoot>   (requires the `sharp` npm package)
 import fs from "node:fs";
 import path from "node:path";
@@ -17,6 +17,7 @@ const sizes = [16, 24, 32, 48, 64, 128, 256, 512, 1024];
 const brandDir = path.join(root, "assets", "branding");
 const appAssets = path.join(root, "src", "KeyView.App", "Assets");
 const siteBranding = path.join(root, "site", "assets", "branding");
+const iconPack = path.join(root, "assets", "icon-pack");
 fs.mkdirSync(appAssets, { recursive: true });
 fs.mkdirSync(siteBranding, { recursive: true });
 
@@ -28,12 +29,17 @@ for (const size of sizes) {
     fs.writeFileSync(path.join(brandDir, `keyview-orb-${size}.png`), buf);
     fs.writeFileSync(path.join(siteBranding, `keyview-orb-${size}.png`), buf);
   }
+  // Full Linux hicolor icon pack (every size as its own PNG)
+  const hicolor = path.join(iconPack, "hicolor", `${size}x${size}`, "apps");
+  fs.mkdirSync(hicolor, { recursive: true });
+  fs.writeFileSync(path.join(hicolor, "keyview.png"), buf);
 }
+fs.copyFileSync(path.join(iconPack, "hicolor", "64x64", "apps", "keyview.png"), path.join(appAssets, "keyview-orb-64.png"));
 
 // App assets
 fs.writeFileSync(path.join(appAssets, "keyview-orb-64.png"), buffers.get(64));
 
-// ICO container (PNG-compressed entries)
+// Multi-resolution ICO (PNG-compressed entries)
 function buildIco(entries) {
   const header = Buffer.alloc(6);
   header.writeUInt16LE(0, 0);
@@ -58,14 +64,25 @@ function buildIco(entries) {
 const icoSizes = [16, 24, 32, 48, 64, 128, 256];
 const ico = buildIco(icoSizes.map((size) => ({ size, buf: buffers.get(size) })));
 fs.writeFileSync(path.join(appAssets, "keyview.ico"), ico);
-fs.writeFileSync(path.join(brandDir, "keyview.ico"), ico);
-fs.writeFileSync(path.join(root, "site", "favicon.ico"), ico);
+fs.writeFileSync(path.join(iconPack, "keyview.ico"), ico);
 
 // Official Ionity node mark (from index.ionity.co.za/assets/official) for the app header
 const nodePng = await sharp(nodeSvg, { density: 384 }).resize(128, 128).png().toBuffer();
 fs.writeFileSync(path.join(appAssets, "ionity-node-mark.png"), nodePng);
 
-// Site favicon (SVG)
+// Scalable + symbolic icon for Linux desktops
+fs.mkdirSync(path.join(iconPack, "hicolor", "scalable", "apps"), { recursive: true });
+fs.writeFileSync(path.join(iconPack, "hicolor", "scalable", "apps", "keyview.svg"), orbSvg);
+fs.mkdirSync(path.join(iconPack, "hicolor", "symbolic", "apps"), { recursive: true });
+fs.writeFileSync(
+  path.join(iconPack, "hicolor", "symbolic", "apps", "keyview-symbolic.svg"),
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Key-View">
+  <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2" stroke-dasharray="2 2"/>
+  <ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(28 12 12)" opacity="0.65"/>
+  <circle cx="12" cy="10.4" r="2.6"/><path d="M10.6 12.4h2.8l1 4.6h-4.8z"/><circle cx="20" cy="6.2" r="1" fill="currentColor" stroke="none"/>
+</svg>
+`
+);
 fs.writeFileSync(path.join(root, "site", "favicon.svg"), orbSvg);
 
-console.log("icons written:", sizes.join(", "), "+ ico + node mark");
+console.log("icons written:", sizes.join(", "), "+ ico + node mark + linux hicolor icon pack (png + svg + symbolic)");

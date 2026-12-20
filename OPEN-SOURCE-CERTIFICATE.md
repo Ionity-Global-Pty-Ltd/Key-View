@@ -2,7 +2,7 @@
 
 **Certificate ID:** `IONITY-OSS-KV-2026-001`  
 **Project:** Key-View by Ionity Global  
-**Version:** 1.0.0 — "First Smoke Test"  
+**Version:** 1.1.0 — "Smart Detection" (first released as 1.0.0 "First Smoke Test")  
 **Issued:** 21 December 2026  
 **Issuer:** Ionity Global (Pty) Ltd / Antwerp Designs  
 **SPDX-License-Identifier:** `MIT`

@@ -66,6 +66,10 @@ public static partial class KeyClassifier
     public static bool TryGetAiProvider(string name, out string provider) =>
         KnownAiKeys.TryGetValue(name, out provider!);
 
+    /// <summary>Names that are never credentials, even when their value looks random (harness/session settings).</summary>
+    public static bool IsIgnoredName(string name) =>
+        NonSecretNames.Contains(name) || name.StartsWith("OPENCODE", StringComparison.OrdinalIgnoreCase);
+
     public static KeyCategory Categorize(string name)
     {
         if (KnownAiKeys.ContainsKey(name)) return KeyCategory.Ai;
@@ -74,6 +78,9 @@ public static partial class KeyClassifier
         if (StartsAny(upper, "AWS_", "AZURE_", "GOOGLE_", "GCP_", "GCLOUD_", "DIGITALOCEAN_", "LINODE_",
                 "CLOUDFLARE_", "CF_API", "CF_ACCOUNT", "ORACLE_", "OCI_", "IBM_", "ALIBABA_", "HUAWEI_", "DO_"))
             return KeyCategory.Cloud;
+
+        if (StartsAny(upper, "DATABASE_", "DB_", "POSTGRES", "PG", "MYSQL", "MARIADB", "MONGO", "REDIS", "MSSQL", "SQL_", "COCKROACH", "CLICKHOUSE", "ELASTIC_", "NEO4J_", "SUPABASE_DB"))
+            return KeyCategory.Database;
 
         if (StartsAny(upper, "STRIPE_", "PAYPAL_", "SQUARE_", "PAYSTACK_", "FLUTTERWAVE_", "YOCO_", "REVOLUT_", "LEMON_", "PADDLE_"))
             return KeyCategory.Payments;
@@ -87,7 +94,20 @@ public static partial class KeyClassifier
                 "NEW_RELIC_", "NGROK_", "SONAR_", "ATLASSIAN_", "JIRA_", "LINEAR_", "NOTION_", "FIGMA_", "OPENAI_ORG"))
             return KeyCategory.DevOps;
 
-        return KeyCategory.Other;
+        return KeyCategory.Environment;
+    }
+
+    /// <summary>
+    /// Names that hint at a connection string even without a standard secret-ish suffix
+    /// (e.g. DATABASE_URL, REDIS_URL, SENTRY_DSN, *_CONNECTION_STRING).
+    /// </summary>
+    public static bool IsConnectionName(string name)
+    {
+        var upper = name.ToUpperInvariant();
+        return upper.EndsWith("_URL", StringComparison.Ordinal) || upper.EndsWith("_URI", StringComparison.Ordinal)
+            || upper.EndsWith("_DSN", StringComparison.Ordinal) || upper.EndsWith("_CONNECTION_STRING", StringComparison.Ordinal)
+            || upper.EndsWith("_CONNECTION", StringComparison.Ordinal) || upper.EndsWith("_CONNSTR", StringComparison.Ordinal)
+            || upper.EndsWith("_DATABASE", StringComparison.Ordinal);
     }
 
     private static bool StartsAny(string value, params string[] prefixes)

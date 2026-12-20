@@ -5,8 +5,8 @@ internal static class AppInfo
 {
     public const string Name = "Key-View";
     public const string Publisher = "Ionity Global (Pty) Ltd";
-    public const string Version = "1.0.0";
-    public const string Codename = "First Smoke Test";
+    public const string Version = "1.1.0";
+    public const string Codename = "Smart Detection";
     public const string SiteUrl = "https://key-scan.ionity.co.za";
     public const string RepoUrl = "https://github.com/Ionity-Global-Pty-Ltd/Key-View";
     public const string CertificateUrl = RepoUrl + "/blob/main/OPEN-SOURCE-CERTIFICATE.md";

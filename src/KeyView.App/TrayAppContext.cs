@@ -89,7 +89,7 @@ internal sealed class TrayAppContext : ApplicationContext
             if (_exiting) return;
             _orb.SetReport(report);
             _panel.SetReport(report);
-            var text = $"Key-View · {report.ActiveKeyCount} key{(report.ActiveKeyCount == 1 ? "" : "s")} · {report.ActiveConnectorCount} CLI active";
+            var text = $"Key-View · {report.TotalCredentialCount} key{(report.TotalCredentialCount == 1 ? "" : "s")} · {report.ActiveConnectorCount} CLI active";
             _tray.Text = text.Length > 63 ? text[..63] : text;
         }
         catch (Exception ex)

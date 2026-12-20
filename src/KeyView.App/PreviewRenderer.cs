@@ -6,8 +6,9 @@ using KeyView.Core.Scanning;
 namespace KeyView.App;
 
 /// <summary>
-/// Offline preview / smoke-test renderer (--preview &lt;dir&gt;): paints the orb, panel and About card
-/// with clearly-labelled sample data into PNG screenshots without touching the real environment.
+/// Offline preview / smoke-test renderer (--preview &lt;dir&gt;): paints the orb, panel (list, detail,
+/// dropdown filter) and About card with clearly-labelled sample data into PNG screenshots without
+/// touching the real environment.
 /// </summary>
 internal static class PreviewRenderer
 {
@@ -24,8 +25,10 @@ internal static class PreviewRenderer
         var panel = new PanelForm { TopMost = false, StartPosition = FormStartPosition.Manual, Location = new Point(-4000, -4000) };
         panel.SetReport(report);
         RenderForm(panel, Path.Combine(outputDir, "panel-keys.png"));
-        panel.SetSelection(keyIndex: 0, cliIndex: 0);
+        panel.SetSelection(itemIndex: 0, cliIndex: 0);
         RenderForm(panel, Path.Combine(outputDir, "panel-detail.png"));
+        panel.SetFilterForPreview(PanelForm.KeyFilterName.All, openMenu: true);
+        RenderForm(panel, Path.Combine(outputDir, "panel-filter.png"));
         panel.CloseForExit();
 
         var about = new AboutForm { TopMost = false, StartPosition = FormStartPosition.Manual, Location = new Point(-4000, -4000) };
@@ -45,12 +48,40 @@ internal static class PreviewRenderer
 
     private static ScanReport SampleReport()
     {
+        var now = DateTimeOffset.Now;
         var keys = new List<KeyFinding>
         {
             new("OPENAI_API_KEY", KeyCategory.Ai, KeyScope.User, EnvironmentKeyScanner.UserSource, 51, "a1b2c3d4", "OpenAI"),
             new("ANTHROPIC_API_KEY", KeyCategory.Ai, KeyScope.User, EnvironmentKeyScanner.UserSource, 108, "7c9e2f10", "Anthropic"),
             new("GEMINI_API_KEY", KeyCategory.Ai, KeyScope.Machine, EnvironmentKeyScanner.MachineSource, 39, "4d5f8a21", "Google Gemini"),
-            new("INOT_MCP_TOKEN", KeyCategory.Other, KeyScope.User, EnvironmentKeyScanner.UserSource, 64, "693aea5a", null),
+            new("INOT_MCP_TOKEN", KeyCategory.Environment, KeyScope.User, EnvironmentKeyScanner.UserSource, 64, "693aea5a", null),
+        };
+
+        var sshKeys = new List<SshKeyFinding>
+        {
+            new("id_ed25519", "Ed25519", HasPrivateKey: true, HasPublicKey: true, Comment: "you@workstation",
+                Fingerprint: "SHA256:4mJ8s0Kx2fYq1v9bZ7cQeWnL3pRt6uHc8aDg", Path: @"C:\Users\you\.ssh\id_ed25519",
+                Modified: now.AddDays(-34), Encrypted: false, Detail: "Ed25519 private key (unencrypted) · public key present"),
+            new("id_rsa", "RSA", HasPrivateKey: true, HasPublicKey: true, Comment: "deploy@ci",
+                Fingerprint: "SHA256:9Xk2wPq7Lm4vT1nR8sB6yJ3cF0hZaE5uGd2o", Path: @"C:\Users\you\.ssh\id_rsa",
+                Modified: now.AddDays(-120), Encrypted: true, Detail: "RSA private key (encrypted) · public key present"),
+        };
+
+        var certs = new List<CertificateFinding>
+        {
+            new("api.example.com", "CN=api.example.com, O=Example", "CN=R11, O=Let's Encrypt", "9F3A7C21D4E8B6051A2C3D4E5F60718293A4B5C6",
+                now.AddDays(-60), now.AddDays(47), HasPrivateKey: true, "Windows certificate store", @"CurrentUser\My", "X.509", false, 47,
+                "Personal certificate · includes private key · 47 days left"),
+            new("bundle.pfx", "(PKCS#12 container)", "—", "", null, null, HasPrivateKey: true, "Certificate file",
+                @"C:\Users\you\Desktop\bundle.pfx", "PKCS#12", false, null,
+                "PKCS#12 bundle — listed without being unlocked."),
+        };
+
+        var envFiles = new List<EnvironmentFileFinding>
+        {
+            new(".env", @"C:\Users\you\projects\shop\.env", @"C:\Users\you\projects\shop", 6,
+                new[] { "OPENAI_API_KEY", "DATABASE_URL", "STRIPE_SECRET_KEY", "REDIS_URL", "APP_ENV", "PORT" }, now.AddDays(-2),
+                "6 variables · names only, values never stored"),
         };
 
         var connectors = new List<CliConnector>
@@ -65,6 +96,11 @@ internal static class PreviewRenderer
             new("npm", "npm", "Packages", true, false, @"C:\Program Files\nodejs\npm.cmd", "Installed — no registry token", null, @"C:\Users\you\.npmrc", "No npm registry auth token found."),
         };
 
-        return new ScanReport(DateTimeOffset.Now, keys, connectors);
+        return new ScanReport(now, keys, connectors)
+        {
+            SshKeys = sshKeys,
+            Certificates = certs,
+            EnvironmentFiles = envFiles,
+        };
     }
 }

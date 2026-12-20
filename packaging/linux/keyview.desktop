@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Key-View
+GenericName=Key & Credential Scanner
+Comment=Floating KEYS orb - active API/AI keys, SSH keys, certificates and CLI connectors, 100% local
+Exec=/opt/keyview/keyview
+TryExec=/opt/keyview/keyview
+Icon=keyview
+Terminal=false
+Categories=Utility;Security;System;
+Keywords=keys;API;AI;SSH;certificates;secrets;environment;CLI;connectors;Key-View;Ionity;
+StartupNotify=false
+StartupWMClass=keyview

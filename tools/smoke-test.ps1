@@ -50,6 +50,7 @@ if ($scan.StdOut -match '"value"\s*:') { throw "SECURITY: a 'value' field leaked
 $report = $scan.StdOut | ConvertFrom-Json
 if ($null -eq $report.keys) { throw "scan JSON missing keys" }
 if ($null -eq $report.connectors) { throw "scan JSON missing connectors" }
+foreach ($sec in @("sshKeys", "certificates", "environmentFiles")) { if ($null -eq $report.$sec) { throw "scan JSON missing $sec" } }
 foreach ($k in $report.keys) {
     if ($k.fingerprint.Length -ne 8) { throw "Bad fingerprint length for $($k.name)" }
 }
@@ -60,12 +61,12 @@ $preview = Join-Path $env:TEMP "keyview-smoke-preview"
 if (Test-Path $preview) { Remove-Item -Recurse -Force $preview }
 $prev = Invoke-Captured -File $exe -Arguments "--preview `"$preview`"" -TimeoutMs 30000
 if ($prev.ExitCode -ne 0) { throw "preview exited $($prev.ExitCode): $($prev.StdErr)" }
-foreach ($f in @("orb.png", "panel-keys.png", "panel-detail.png", "about.png")) {
+foreach ($f in @("orb.png", "panel-keys.png", "panel-detail.png", "panel-filter.png", "about.png")) {
     $path = Join-Path $preview $f
     if (-not (Test-Path $path)) { throw "Missing preview render: $f" }
     if ((Get-Item $path).Length -lt 5000) { throw "Preview render too small: $f" }
 }
-Write-Host "      Rendered 4 preview images to $preview"
+Write-Host "      Rendered 5 preview images to $preview"
 
 if ($Live) {
     Write-Host "[4/4] Live launch check..."
