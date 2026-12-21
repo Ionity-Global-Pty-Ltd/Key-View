@@ -96,11 +96,33 @@ internal static class PreviewRenderer
             new("npm", "npm", "Packages", true, false, @"C:\Program Files\nodejs\npm.cmd", "Installed — no registry token", null, @"C:\Users\you\.npmrc", "No npm registry auth token found."),
         };
 
+        var services = new List<LocalServiceFinding>
+        {
+            new("svc:11434", 11434, "Loopback", "127.0.0.1", "Ollama", "Ollama local AI runtime API (localhost)", true, false, true, "http://localhost:11434/"),
+            new("svc:5173", 5173, "Loopback", "127.0.0.1, ::1", "Vite dev server", "Vite dev server (port 5173)", true, false, true, "http://localhost:5173/"),
+            new("svc:5432", 5432, "Loopback", "127.0.0.1", "PostgreSQL", "PostgreSQL database server (port 5432)", true, false, false, "tcp://127.0.0.1:5432"),
+            new("svc:445", 445, "All interfaces", "0.0.0.0, ::", "SMB", "Windows file sharing / SMB (system)", false, true, false, "tcp://127.0.0.1:445"),
+        };
+
+        var log = new List<ActivityEvent>
+        {
+            new(now.AddMinutes(-1), "CLI", "CONNECTED", "GitHub CLI", "connected", "Signed in as your-github-user · GitHub CLI\\hosts.yml", 4620, true),
+            new(now.AddMinutes(-2), "AI", "DETECTED", "OPENAI_API_KEY", "Ai", "ai key · User scope · OpenAI · fingerprint a1b2c3d4", 4620, true),
+            new(now.AddMinutes(-3), "LOCAL", "OPENED", "localhost:11434", "localhost", "Ollama · 127.0.0.1 · Ollama local AI runtime API (localhost)", 3600, true),
+            new(now.AddMinutes(-4), "SSH", "DETECTED", "id_ed25519", "private · unencrypted", "Ed25519 · SHA256:4mJ8s0Kx2fYq1v9bZ7cQeWnL3pRt6uHc8aDg · you@workstation", 176400, true),
+            new(now.AddMinutes(-5), "CERT", "DETECTED", "api.example.com", "valid · 47d left", "api.example.com · Windows certificate store · expires 2027-02-06", 259200, true),
+            new(now.AddMinutes(-6), "CLI", "DISCONNECTED", "Docker", "gone", "Configured — registries/contexts present", 900, false),
+            new(now.AddMinutes(-7), "NET", "ONLINE", "Network access", "online", "Network interface available — localhost services work with or without it", 7200, true),
+        };
+
         return new ScanReport(now, keys, connectors)
         {
             SshKeys = sshKeys,
             Certificates = certs,
             EnvironmentFiles = envFiles,
+            Services = services,
+            NetworkAvailable = true,
+            ActivityLog = log,
         };
     }
 }

@@ -75,6 +75,30 @@ public sealed record EnvironmentFileFinding(
     DateTimeOffset Modified,
     string Detail);
 
+/// <summary>A locally hosted / listening TCP service (localhost dev server, database, AI runtime, …).</summary>
+public sealed record LocalServiceFinding(
+    string Id,
+    int Port,
+    string Bind,
+    string Addresses,
+    string Service,
+    string Description,
+    bool IsLoopbackOnly,
+    bool IsExposedToNetwork,
+    bool HttpLikely,
+    string Url);
+
+/// <summary>One line of the Key-View activity log (status, uptime and connection description).</summary>
+public sealed record ActivityEvent(
+    DateTimeOffset Timestamp,
+    string Kind,
+    string Action,
+    string Name,
+    string Status,
+    string Description,
+    long UptimeSeconds,
+    bool Active);
+
 /// <summary>A command-line AI / cloud connector detected on the machine.</summary>
 public sealed record CliConnector(
     string Id,
@@ -97,12 +121,16 @@ public sealed record ScanReport(
     public IReadOnlyList<SshKeyFinding> SshKeys { get; init; } = Array.Empty<SshKeyFinding>();
     public IReadOnlyList<CertificateFinding> Certificates { get; init; } = Array.Empty<CertificateFinding>();
     public IReadOnlyList<EnvironmentFileFinding> EnvironmentFiles { get; init; } = Array.Empty<EnvironmentFileFinding>();
+    public IReadOnlyList<LocalServiceFinding> Services { get; init; } = Array.Empty<LocalServiceFinding>();
+    public IReadOnlyList<ActivityEvent> ActivityLog { get; init; } = Array.Empty<ActivityEvent>();
+    public bool NetworkAvailable { get; init; } = true;
 
     public int ActiveKeyCount => Keys.Count;
     public int AiKeyCount => Keys.Count(k => k.Category == KeyCategory.Ai);
     public int SshKeyCount => SshKeys.Count;
     public int CertificateCount => Certificates.Count;
     public int EnvironmentFileCount => EnvironmentFiles.Count;
+    public int LocalServiceCount => Services.Count;
 
     /// <summary>Everything the orb counts: environment keys + SSH keys + certificates + environment files.</summary>
     public int TotalCredentialCount => Keys.Count + SshKeys.Count + Certificates.Count + EnvironmentFiles.Count;

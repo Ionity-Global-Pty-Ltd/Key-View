@@ -251,7 +251,7 @@ public class CertificateAndEnvFileScannerTests
         env.Files[Path.Combine(home, ".ssh", "id_ed25519.pub")] = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl tester@example\n";
         env.Files[Path.Combine(home, "Desktop", "app", ".env")] = "TOKEN=abc\n";
 
-        var report = new KeyViewScanner(env, scanSystemCertificateStore: false).Scan();
+        var histDir = Path.Combine(Path.GetTempPath(), "keyview-test-" + Guid.NewGuid().ToString("N")); var report = new KeyViewScanner(env, scanSystemCertificateStore: false, historyDirectory: histDir).Scan();
 
         Assert.Equal(1, report.ActiveKeyCount);
         Assert.Equal(1, report.AiKeyCount);
@@ -262,6 +262,9 @@ public class CertificateAndEnvFileScannerTests
         Assert.Contains("\"sshKeys\"", json);
         Assert.Contains("\"environmentFiles\"", json);
         Assert.Contains("\"certificates\"", json);
+        Assert.Contains("\"services\"", json);
+        Assert.Contains("\"activityLog\"", json);
+        Assert.NotNull(report.ActivityLog); try { Directory.Delete(histDir, true); } catch { }
     }
 }
 

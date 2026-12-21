@@ -20,8 +20,8 @@ internal sealed class PanelForm : Form
     private const float Gap = 7f;
 
     private enum HitKind { None, Refresh, Close, ItemRow, CliRow, FooterLink, FilterButton, FilterOption }
-    private enum ItemKind { EnvKey, SshKey, Certificate, EnvFile }
-    private enum KeyFilter { All, Environments, Ai, Ssh, Certificates, EnvFiles, Cloud, DevOps, Payments, Messaging, Database }
+    private enum ItemKind { EnvKey, SshKey, Certificate, EnvFile, Service }
+    private enum KeyFilter { All, Environments, Ai, Ssh, Certificates, EnvFiles, Localhost, Cloud, DevOps, Payments, Messaging, Database }
 
     private static readonly (KeyFilter Filter, string Label)[] Filters =
     {
@@ -31,6 +31,7 @@ internal sealed class PanelForm : Form
         (KeyFilter.Ssh, "SSH keys"),
         (KeyFilter.Certificates, "Certificates"),
         (KeyFilter.EnvFiles, "Env files"),
+        (KeyFilter.Localhost, "Localhost services"),
         (KeyFilter.Cloud, "Cloud"),
         (KeyFilter.DevOps, "DevOps & tools"),
         (KeyFilter.Payments, "Payments"),
@@ -325,6 +326,7 @@ internal sealed class PanelForm : Form
             KeyFilter.Ssh => r.SshKeys.Count,
             KeyFilter.Certificates => r.Certificates.Count,
             KeyFilter.EnvFiles => r.EnvironmentFiles.Count,
+            KeyFilter.Localhost => r.Services.Count,
             KeyFilter.Cloud => r.Keys.Count(k => k.Category == KeyCategory.Cloud),
             KeyFilter.DevOps => r.Keys.Count(k => k.Category == KeyCategory.DevOps),
             KeyFilter.Payments => r.Keys.Count(k => k.Category == KeyCategory.Payments),
@@ -342,6 +344,7 @@ internal sealed class PanelForm : Form
         KeyFilter.Ssh => Theme.SshColor,
         KeyFilter.Certificates => Theme.CertColor,
         KeyFilter.EnvFiles => Theme.EnvFileColor,
+        KeyFilter.Localhost => Theme.Green,
         KeyFilter.Cloud => Theme.CategoryColor(KeyCategory.Cloud),
         KeyFilter.DevOps => Theme.CategoryColor(KeyCategory.DevOps),
         KeyFilter.Payments => Theme.CategoryColor(KeyCategory.Payments),
@@ -406,6 +409,20 @@ internal sealed class PanelForm : Form
             }
         }
 
+        if (_filter is KeyFilter.All or KeyFilter.Localhost)
+        {
+            for (int i = 0; i < r.Services.Count; i++)
+            {
+                var s = r.Services[i];
+                var col = s.IsLoopbackOnly ? Theme.EnvFileColor : Theme.Amber;
+                var title = (s.IsLoopbackOnly ? "localhost:" : "*:") + s.Port;
+                var sub = $"{s.Service} · {s.Addresses}";
+                var chipA = s.IsLoopbackOnly ? "LOCALHOST" : "EXPOSED";
+                var chipB = s.HttpLikely ? "HTTP" : "TCP";
+                list.Add(new Item(ItemKind.Service, i, title, sub, chipA, chipB, col, s.IsLoopbackOnly ? Theme.Muted : Theme.Amber, col));
+            }
+        }
+
         return list;
     }
 
@@ -423,6 +440,7 @@ internal sealed class PanelForm : Form
             KeyFilter.Ssh => "No SSH keys found in ~/.ssh.",
             KeyFilter.Certificates => "No certificates found in your store or common folders.",
             KeyFilter.EnvFiles => "No .env files found in common project folders.",
+            KeyFilter.Localhost => "No listening localhost services found.",
             KeyFilter.Ai => "No AI provider keys found in your environment.",
             KeyFilter.All or KeyFilter.Environments => "No active keys found in your environment.",
             _ => $"No {FilterLabel(f).ToLowerInvariant()} keys found in your environment.",
@@ -576,6 +594,47 @@ internal sealed class PanelForm : Form
             }
         }
 
+        // ---------------------------------------------------------- Activity log
+        var events = _report?.ActivityLog ?? Array.Empty<ActivityEvent>();
+        DrawSectionHeader(g, w, ref y, "ACTIVITY LOG", events.Count == 0 ? "EMPTY" : $"{events.Count} RECENT · PERSISTED", Theme.Cyan);
+        if (events.Count == 0)
+        {
+            DrawEmpty(g, new RectangleF(cardX, y, cardW, 48f), _scanning ? "Building activity log…" : "No activity yet — the first scan fills the log.");
+            y += 48f + 12f;
+        }
+        else
+        {
+            for (int i = 0; i < events.Count; i++)
+            {
+                var ev = events[i];
+                var row = new RectangleF(cardX, y, cardW, 44f);
+                Theme.FillRound(g, row, 11f, Theme.Card, Theme.Stroke, 1f);
+                var col = EventColor(ev.Kind, ev.Active);
+                using (var glow = new SolidBrush(Theme.Alpha(col, 40))) g.FillEllipse(glow, row.X + 10.5f, row.Y + 15.5f, 13f, 13f);
+                using (var dot = new SolidBrush(col)) g.FillEllipse(dot, row.X + 13f, row.Y + 18f, 8f, 8f);
+
+                var chipFont = Theme.Ui(8.8f, FontStyle.Bold);
+                string up = ev.UptimeSeconds < 60 && ev.Active ? "NOW" : (ev.Active ? "UP " + FormatUptime(ev.UptimeSeconds) : "GONE");
+                float upW = Theme.Measure(g, up, chipFont) + 14f;
+                var upRect = new RectangleF(row.Right - 10f - upW, row.Y + 13f, upW, 18f);
+                Theme.FillRound(g, upRect, 9f, Color.FromArgb(0x0C, 0x14, 0x26), Theme.Stroke, 1f);
+                Theme.TextCentered(g, up, chipFont, ev.Active ? Theme.Muted : Theme.Dim, upRect);
+                float kindW = Theme.Measure(g, ev.Kind, chipFont) + 14f;
+                var kindRect = new RectangleF(upRect.X - 6f - kindW, row.Y + 13f, kindW, 18f);
+                Theme.FillRound(g, kindRect, 9f, Theme.Alpha(col, 24), Theme.Alpha(col, 90), 1f);
+                Theme.TextCentered(g, ev.Kind, chipFont, col, kindRect);
+
+                float textX = row.X + 30f;
+                float textMax = kindRect.X - 8f - textX;
+                var titleFont = Theme.Ui(11.4f, FontStyle.Bold);
+                var subFont = Theme.Ui(10.0f);
+                Theme.Text(g, Theme.Ellipsize(g, $"{ev.Action} · {ev.Name}", titleFont, Math.Max(48f, textMax)), titleFont, Theme.Ink, textX, row.Y + 6f);
+                Theme.Text(g, Theme.Ellipsize(g, ev.Description, subFont, Math.Max(48f, textMax)), subFont, Theme.Muted, textX, row.Y + 22.5f);
+                y += 44f + 6f;
+            }
+            y += 6f;
+        }
+
         float contentBottomInContent = y + _scroll + 10f;
         _maxScroll = Math.Max(0, contentBottomInContent - contentBottom);
         if (_scroll > _maxScroll) _scroll = _maxScroll;
@@ -664,7 +723,8 @@ internal sealed class PanelForm : Form
         int instCli = _report?.InstalledConnectorCount ?? 0;
         var sub = Theme.Ui(11.0f);
         {
-            string subText = $"{ai} AI · {ssh} SSH · {certs} certs · {envFiles} env files · {actCli}/{instCli} CLI active";
+            int svcs = _report?.LocalServiceCount ?? 0;
+            string subText = $"{ai} AI · {ssh} SSH · {certs} certs · {envFiles} env · {svcs} localhost · {actCli}/{instCli} CLI";
             Theme.Text(g, Theme.Ellipsize(g, subText, sub, avail), sub, Theme.Muted, tx, hero.Y + 58f);
         }
         var status = Theme.Ui(10f);
@@ -673,7 +733,7 @@ internal sealed class PanelForm : Form
             Color statusColor;
             if (_scanning) { statusText = "Smart scanning local environment…"; statusColor = Theme.Cyan; }
             else if (_error is not null) { statusText = _error; statusColor = Theme.Pink; }
-            else if (_report is not null) { statusText = $"Smart scan {_report.ScannedAt:HH:mm:ss} · 100% local · values never shown"; statusColor = Theme.Dim; }
+            else if (_report is not null) { statusText = $"Smart scan {_report.ScannedAt:HH:mm:ss} · net {(_report.NetworkAvailable ? "online" : "offline")} · 100% local · values never shown"; statusColor = Theme.Dim; }
             else { statusText = "Waiting for first scan"; statusColor = Theme.Dim; }
             Theme.Text(g, Theme.Ellipsize(g, statusText, status, avail), status, statusColor, tx, hero.Y + 83f);
         }
@@ -789,6 +849,8 @@ internal sealed class PanelForm : Form
                 return DrawSshDetail(g, r.SshKeys[it.SourceIndex], x, y, width);
             case ItemKind.Certificate:
                 return DrawCertDetail(g, r.Certificates[it.SourceIndex], x, y, width);
+            case ItemKind.Service:
+                return DrawServiceDetail(g, r.Services[it.SourceIndex], r.NetworkAvailable, x, y, width);
             default:
                 return DrawEnvFileDetail(g, r.EnvironmentFiles[it.SourceIndex], x, y, width);
         }
@@ -867,6 +929,46 @@ internal sealed class PanelForm : Form
         var note = Theme.Ui(9.5f);
         Theme.Text(g, "Variable names only — values are never stored or shown.", note, Theme.Dim, cx, cy);
         return h;
+    }
+
+    private static float DrawServiceDetail(Graphics g, LocalServiceFinding s, bool network, float x, float y, float width)
+    {
+        const float h = 124f;
+        var det = new RectangleF(x, y, width, h);
+        DrawDetailCard(g, det);
+        float cx = det.X + 14f, cy = det.Y + 28f, right = det.Right - 12f;
+        DrawKeyValue(g, cx, cy, right, "Endpoint", s.Url, mono: true); cy += 17f;
+        DrawKeyValue(g, cx, cy, right, "Listening", $"{s.Addresses} (TCP port {s.Port})", mono: true); cy += 17f;
+        DrawKeyValue(g, cx, cy, right, "Scope", s.IsLoopbackOnly ? "Loopback only — reachable from this PC only" : "All interfaces — reachable from the local network", mono: false); cy += 17f;
+        DrawKeyValue(g, cx, cy, right, "Service", s.Description, mono: false); cy += 17f;
+        DrawKeyValue(g, cx, cy, right, "Network", network ? "Online — network interface available" : "Offline — localhost still works without network", mono: false); cy += 17f;
+        var note = Theme.Ui(9.5f);
+        Theme.Text(g, "From the OS listening-socket table — no traffic is sent.", note, Theme.Dim, cx, cy);
+        return h;
+    }
+
+    private static string FormatUptime(long seconds)
+    {
+        if (seconds < 60) return "now";
+        if (seconds < 3600) return $"{seconds / 60}m";
+        if (seconds < 86400) return $"{seconds / 3600}h {(seconds % 3600) / 60}m";
+        return $"{seconds / 86400}d {(seconds % 86400) / 3600}h";
+    }
+
+    private static Color EventColor(string kind, bool active)
+    {
+        if (!active) return Theme.Dim;
+        return kind switch
+        {
+            "CLI" => Theme.Green,
+            "SSH" => Theme.SshColor,
+            "CERT" => Theme.CertColor,
+            "ENV FILE" => Theme.EnvFileColor,
+            "LOCAL" => Color.FromArgb(0x38, 0xBD, 0xF8),
+            "NET" => Theme.Green,
+            "AI" => Theme.Cyan,
+            _ => Theme.CategoryColor(KeyCategory.Environment),
+        };
     }
 
     private static float DrawCliDetail(Graphics g, CliConnector c, RectangleF det, float width)

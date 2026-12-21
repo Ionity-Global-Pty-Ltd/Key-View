@@ -4,18 +4,21 @@ using KeyView.Core.Models;
 
 namespace KeyView.Core.Scanning;
 
-/// <summary>Orchestrates a full Key-View smart scan (environment keys, SSH keys, certificates, .env files, CLI connectors).</summary>
+/// <summary>Orchestrates a full Key-View smart scan (environment keys, SSH keys, certificates, .env files,
+/// localhost services, network availability, CLI connectors and the persistent activity log).</summary>
 public sealed class KeyViewScanner
 {
     private readonly IScanEnvironment _env;
     private readonly bool _scanSystemCertificateStore;
+    private readonly ActivityLogService _activity;
 
     public KeyViewScanner() : this(new WindowsScanEnvironment()) { }
 
-    public KeyViewScanner(IScanEnvironment env, bool scanSystemCertificateStore = true)
+    public KeyViewScanner(IScanEnvironment env, bool scanSystemCertificateStore = true, string? historyDirectory = null)
     {
         _env = env;
         _scanSystemCertificateStore = scanSystemCertificateStore;
+        _activity = new ActivityLogService(historyDirectory);
     }
 
     public ScanReport Scan()
@@ -26,12 +29,20 @@ public sealed class KeyViewScanner
         var certificates = SafeScan(() => new CertificateScanner(_env, _scanSystemCertificateStore).Scan(), Array.Empty<CertificateFinding>());
         var envFiles = SafeScan(() => new EnvironmentFileScanner(_env).Scan(), Array.Empty<EnvironmentFileFinding>());
 
-        return new ScanReport(DateTimeOffset.Now, keys, connectors)
+        var serviceScanner = new LocalServiceScanner();
+        var services = SafeScan(() => serviceScanner.Scan(), Array.Empty<LocalServiceFinding>());
+        var now = DateTimeOffset.Now;
+
+        var report = new ScanReport(now, keys, connectors)
         {
             SshKeys = sshKeys,
             Certificates = certificates,
             EnvironmentFiles = envFiles,
+            Services = services,
+            NetworkAvailable = serviceScanner.HasNetworkAccess,
         };
+        var log = SafeScan(() => _activity.Apply(report, now), Array.Empty<ActivityEvent>());
+        return report with { ActivityLog = log };
     }
 
     private static IReadOnlyList<T> SafeScan<T>(Func<IReadOnlyList<T>> scan, IReadOnlyList<T> fallback)
