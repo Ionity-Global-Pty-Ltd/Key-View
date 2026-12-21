@@ -30,6 +30,7 @@
 
 - **[docs/POC.md](docs/POC.md)** - proof of concept: what is proven, evidence, 5-minute demo script, architecture, limits.
 - **[docs/PRODUCT-DESCRIPTION.md](docs/PRODUCT-DESCRIPTION.md)** - full product description: positioning, features, privacy, audiences, specs, links.
+- **[docs/docx/](docs/docx/)** — official Ionity template editions (Word .docx): `Key-View_POC_IONITY-ION-POC-KV-2026-001_v1.0.docx` and `Key-View_Product-Description_IONITY-ION-PD-KV-2026-001_v1.0.docx` (built from the Ionity 2026 official Word template with `tools/build-docx.py`).
 - **[poc/README.md](poc/README.md)** - runnable POC runner (poc\run-poc.ps1) and [sanitised sample scan output](poc/sample-output.json).
 - **[docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md)** - latest release notes.
 - **[OPEN-SOURCE-CERTIFICATE.md](OPEN-SOURCE-CERTIFICATE.md)** - open source certificate (IONITY-OSS-KV-2026-001).
