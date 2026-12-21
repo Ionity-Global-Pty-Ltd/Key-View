@@ -15,3 +15,6 @@ node_modules/
 # Local preview output
 preview-out/
 *.log
+
+# POC runner output
+poc/out/

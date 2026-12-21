@@ -26,6 +26,14 @@
 
 ---
 
+## Documentation
+
+- **[docs/POC.md](docs/POC.md)** - proof of concept: what is proven, evidence, 5-minute demo script, architecture, limits.
+- **[docs/PRODUCT-DESCRIPTION.md](docs/PRODUCT-DESCRIPTION.md)** - full product description: positioning, features, privacy, audiences, specs, links.
+- **[poc/README.md](poc/README.md)** - runnable POC runner (poc\run-poc.ps1) and [sanitised sample scan output](poc/sample-output.json).
+- **[docs/RELEASE_NOTES_v1.2.0.md](docs/RELEASE_NOTES_v1.2.0.md)** - latest release notes.
+- **[OPEN-SOURCE-CERTIFICATE.md](OPEN-SOURCE-CERTIFICATE.md)** - open source certificate (IONITY-OSS-KV-2026-001).
+
 ## What is Key-View?
 
 **Key-View by Ionity Global** is a small, open-source desktop utility for **Windows and Linux**. It puts a

@@ -1,0 +1,150 @@
+{
+  "_note": "Sanitised sample of 'KeyView.App.exe --scan' output (v1.2.0). Values are placeholders; real scans never include secret values - only metadata (name, scope, length, 8-char fingerprint).",
+  "scannedAt": "2026-12-21T09:15:00.0000000+02:00",
+  "keys": [
+    {
+      "name": "OPENAI_API_KEY",
+      "category": "Ai",
+      "scope": "User",
+      "source": "HKCU\\Environment",
+      "valueLength": 51,
+      "fingerprint": "a1b2c3d4",
+      "provider": "OpenAI"
+    },
+    {
+      "name": "INOT_MCP_TOKEN",
+      "category": "Environment",
+      "scope": "User",
+      "source": "HKCU\\Environment",
+      "valueLength": 64,
+      "fingerprint": "693aea5a",
+      "provider": "High-entropy token"
+    }
+  ],
+  "connectors": [
+    {
+      "id": "github-cli",
+      "name": "GitHub CLI",
+      "category": "Source Control",
+      "installed": true,
+      "active": true,
+      "executablePath": "C:\\Program Files\\GitHub CLI\\gh.exe",
+      "status": "Signed in as your-github-user",
+      "account": "your-github-user",
+      "configPath": "C:\\Users\\you\\AppData\\Roaming\\GitHub CLI\\hosts.yml",
+      "detail": "gh stores its session token in hosts.yml for the signed-in accounts."
+    },
+    {
+      "id": "firebase",
+      "name": "Firebase CLI",
+      "category": "Cloud & Deploy",
+      "installed": true,
+      "active": true,
+      "executablePath": "C:\\Users\\you\\AppData\\Roaming\\npm\\firebase.cmd",
+      "status": "Signed in as you@example.com",
+      "account": "you@example.com",
+      "configPath": "C:\\Users\\you\\.config\\configstore\\firebase-tools.json",
+      "detail": "Firebase CLI holds a refresh token for the signed-in Google account."
+    }
+  ],
+  "sshKeys": [
+    {
+      "name": "id_ed25519",
+      "algorithm": "Ed25519",
+      "hasPrivateKey": true,
+      "hasPublicKey": true,
+      "comment": "you@workstation",
+      "fingerprint": "SHA256:4mJ8s0Kx2fYq1v9bZ7cQeWnL3pRt6uHc8aDg",
+      "path": "C:\\Users\\you\\.ssh\\id_ed25519",
+      "modified": "2026-11-17T10:00:00.0000000+00:00",
+      "encrypted": false,
+      "detail": "Ed25519 private key (unencrypted) · public key present"
+    }
+  ],
+  "certificates": [
+    {
+      "name": "api.example.com",
+      "subject": "CN=api.example.com, O=Example",
+      "issuer": "CN=R11, O=Let's Encrypt",
+      "thumbprint": "9F3A7C21D4E8B6051A2C3D4E5F60718293A4B5C6",
+      "notBefore": "2026-10-22T09:00:00.0000000+02:00",
+      "notAfter": "2027-02-06T09:00:00.0000000+02:00",
+      "hasPrivateKey": true,
+      "source": "Windows certificate store",
+      "location": "CurrentUser\\My",
+      "format": "X.509",
+      "isExpired": false,
+      "daysRemaining": 47,
+      "detail": "Personal certificate · includes private key · 47 days left"
+    }
+  ],
+  "environmentFiles": [
+    {
+      "name": ".env",
+      "path": "C:\\Users\\you\\projects\\shop\\.env",
+      "directory": "C:\\Users\\you\\projects\\shop",
+      "variableCount": 6,
+      "variableNames": ["OPENAI_API_KEY", "DATABASE_URL", "STRIPE_SECRET_KEY", "REDIS_URL", "APP_ENV", "PORT"],
+      "modified": "2026-12-19T14:00:00.0000000+00:00",
+      "detail": "6 variables · names only, values never stored"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc:11434",
+      "port": 11434,
+      "bind": "Loopback",
+      "addresses": "127.0.0.1",
+      "service": "Ollama",
+      "description": "Ollama local AI runtime API (localhost)",
+      "isLoopbackOnly": true,
+      "isExposedToNetwork": false,
+      "httpLikely": true,
+      "url": "http://localhost:11434/"
+    },
+    {
+      "id": "svc:445",
+      "port": 445,
+      "bind": "All interfaces",
+      "addresses": "0.0.0.0, ::",
+      "service": "SMB",
+      "description": "Windows file sharing / SMB (system)",
+      "isLoopbackOnly": false,
+      "isExposedToNetwork": true,
+      "httpLikely": false,
+      "url": "tcp://127.0.0.1:445"
+    }
+  ],
+  "activityLog": [
+    {
+      "timestamp": "2026-12-21T09:15:00.0000000+02:00",
+      "kind": "CLI",
+      "action": "CONNECTED",
+      "name": "GitHub CLI",
+      "status": "connected",
+      "description": "Signed in as your-github-user · GitHub CLI\\hosts.yml",
+      "uptimeSeconds": 4620,
+      "active": true
+    },
+    {
+      "timestamp": "2026-12-21T09:14:58.0000000+02:00",
+      "kind": "LOCAL",
+      "action": "OPENED",
+      "name": "localhost:11434",
+      "status": "localhost",
+      "description": "Ollama · 127.0.0.1 · Ollama local AI runtime API (localhost)",
+      "uptimeSeconds": 3600,
+      "active": true
+    }
+  ],
+  "networkAvailable": true,
+  "activeKeyCount": 2,
+  "aiKeyCount": 1,
+  "sshKeyCount": 1,
+  "certificateCount": 1,
+  "environmentFileCount": 1,
+  "localServiceCount": 2,
+  "totalCredentialCount": 5,
+  "activeConnectorCount": 2,
+  "installedConnectorCount": 2
+}
