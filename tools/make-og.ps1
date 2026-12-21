@@ -55,7 +55,7 @@ $fFoot  = New-Font 19 ([System.Drawing.FontStyle]::Regular)
 
 # Pill
 $g.FillRectangle($cyan, 76, 78, 10, 10)
-$g.DrawString("OPEN SOURCE  |  MIT LICENSE  |  v1.1.0", $fPill, $cyan, 98, 70)
+$g.DrawString("OPEN SOURCE  |  MIT LICENSE  |  v1.2.0", $fPill, $cyan, 98, 70)
 # Title + gradient accent bar
 $g.DrawString("Key-View", $fTitle, $white, 68, 118)
 $gradRect = New-Object System.Drawing.Rectangle(76, 222, 250, 8)
@@ -63,7 +63,7 @@ $gradBrush = New-Object System.Drawing.Drawing2D.LinearGradientBrush($gradRect, 
 $g.FillRectangle($gradBrush, $gradRect)
 $g.DrawString("by Ionity Global", (New-Font 34 ([System.Drawing.FontStyle]::Bold)), $muted, 74, 244)
 $g.DrawString("The floating KEYS orb for Windows.", $fSub, $white, 74, 324)
-$g.DrawString("API & AI keys | SSH keys | certificates | CLI connectors", $fSub, $muted, 74, 364)
+$g.DrawString("Keys | SSH | certificates | localhost | CLI | Activity log", $fSub, $muted, 74, 364)
 $g.DrawString("key-scan.ionity.co.za   |   github.com/Ionity-Global-Pty-Ltd/Key-View", $fFoot, $cyan, 74, 556)
 $g.DrawString("(c) 2018-2026 Antwerp Designs | Ionity Global (Pty) Ltd", $fFoot, $muted, 74, 586)
 

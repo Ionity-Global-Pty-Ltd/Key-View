@@ -1,7 +1,7 @@
 # Key-View by Ionity Global - portable release builder (ASCII only for Windows PowerShell 5.1).
 # Usage: .\tools\publish.ps1 [-Version 1.0.0] [-Runtime win-x64]
 param(
-    [string]$Version = "1.1.0",
+    [string]$Version = "1.2.0",
     [string]$Runtime = "win-x64"
 )
 

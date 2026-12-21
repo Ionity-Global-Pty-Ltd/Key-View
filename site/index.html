@@ -51,12 +51,12 @@
 
     <div class="hero-center">
       <h1 class="title">Your keys, <span class="accent">at a glance</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></h1>
-      <p class="hero-sub">See every API key, AI key, SSH key, certificate, .env file and CLI connector on your PC — checked locally, never shown.</p>
+      <p class="hero-sub">See every API key, AI key, SSH key, certificate, .env file, localhost service and CLI connector on your PC — with a live activity log, uptime and status. Checked locally, never shown.</p>
 
       <ul class="pills" aria-label="Highlights">
         <li>API · AI · SSH · certificates</li>
-        <li>.env files · 18 CLI connectors</li>
-        <li>Smart detection · dropdown filter</li>
+        <li>.env · localhost · 18 CLI connectors</li>
+        <li>Activity log · uptime · dropdown filter</li>
         <li class="hl">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-5.2 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15.8 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></svg>
           Values never shown
@@ -68,7 +68,7 @@
         Download for Windows
       </a>
       <p class="cta-alt">or <a href="https://github.com/Ionity-Global-Pty-Ltd/Key-View" target="_blank" rel="noopener">view the source on GitHub</a></p>
-      <p class="trust">Free · Open source · MIT License · v1.1.0 — Smart Detection</p>
+      <p class="trust">Free · Open source · MIT License · v1.2.0 — Signal & Log</p>
     </div>
 
     <a class="hero-more" href="#features">What Key-View does for you <span aria-hidden="true">↓</span></a>
@@ -99,7 +99,7 @@
         <article class="reveal">
           <svg class="lp-ic g" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7 9.5l3.2 2.5L7 14.5M12.5 15H17"/></svg>
           <h3>Finds your CLI connectors</h3>
-          <p>GitHub CLI, Git, Firebase, Google Cloud, Azure, AWS, Docker, npm, Claude Code, OpenCode, Ollama, kubectl, Terraform, Vercel, Netlify, Wrangler, Supabase and Stripe — active sessions first.</p>
+          <p>GitHub CLI, Git, Firebase, Google Cloud, Azure, AWS, Docker, npm, Claude Code, OpenCode, Ollama, kubectl, Terraform, Vercel, Netlify, Wrangler, Supabase and Stripe — active sessions first. Every connection is logged with status, description and uptime.</p>
         </article>
         <article class="reveal">
           <svg class="lp-ic a" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3.2v5.3c0 4.6-3.4 8.2-8 9.5-4.6-1.3-8-4.9-8-9.5V6.2z"/><path d="M9 12l2.2 2.2L15 10"/></svg>
@@ -184,7 +184,7 @@
     <!-- ===================================================== PREVIEW -->
         <section class="lp-sec lp-alt" id="preview">
       <h2 class="reveal">A look inside</h2>
-      <p class="lp-lead reveal">One orb. One panel. Smart detection with a dropdown filter. Obsidian glass with a sapphire-cyan orbit, in the Ionity Global visual language.</p>
+      <p class="lp-lead reveal">One orb. One panel. Smart detection, a dropdown filter, localhost services and a persistent activity log with status and uptime. Obsidian glass with a sapphire-cyan orbit, in the Ionity Global visual language.</p>
       <div class="shots">
         <figure class="shot reveal">
           <div class="shot-frame"><img src="assets/screenshots/panel-detail.png" width="458" height="700" loading="lazy" alt="Key-View panel with a key row selected showing where the key lives" /></div>
@@ -208,14 +208,14 @@
     <!-- ===================================================== DOWNLOAD -->
         <section class="lp-sec download" id="download">
       <h2 class="reveal">Download <b>Key-View</b></h2>
-      <p class="lp-lead reveal">v1.1.0 — Smart Detection. Portable, self-contained builds for Windows and Linux. Unzip and run — or install the .deb with one command. Throw the orb and it bounces!</p>
+      <p class="lp-lead reveal">v1.2.0 — Signal &amp; Log. Portable, self-contained builds for Windows and Linux. Now with a persistent activity log (status, description, uptime), localhost service detection, and network online/offline status. Throw the orb and it bounces!</p>
 
       <div class="cta-row reveal">
         <a class="cta-main" href="https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/latest" target="_blank" rel="noopener">
           <span class="orb-badge"><img src="assets/branding/keyview-orb-64.png" width="30" height="30" alt="" /></span>
           Download for Windows
         </a>
-        <a class="cta-main" href="https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/download/v1.1.0/keyview_1.1.0_amd64.deb" target="_blank" rel="noopener">
+        <a class="cta-main" href="https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/download/v1.2.0/keyview_1.2.0_amd64.deb" target="_blank" rel="noopener">
           <span class="orb-badge"><img src="assets/branding/keyview-orb-64.png" width="30" height="30" alt="" /></span>
           Download for Linux (.deb)
         </a>
@@ -226,14 +226,16 @@
         <li>Linux x64 — Debian/Ubuntu .deb, or portable tar.gz with <code>install.sh</code></li>
         <li>Linux icon pack (hicolor 16–1024 px + scalable + symbolic) and a freedesktop <code>.desktop</code> launcher</li>
         <li>Floating throwable KEYS orb — throw it and it bounces around your desktop</li>
-        <li>59 automated unit tests — smart detection, SSH, certificates, .env files and secret-leak guards</li>
+        <li>Activity log — DETECTED · CONNECTED · OPENED · REMOVED events with status, description and uptime</li>
+        <li>Localhost services — Ollama, Vite, Node, PostgreSQL, Redis, SMB … Loopback vs Exposed, online or offline</li>
+        <li>62 automated unit tests — smart detection, SSH, certificates, .env files and secret-leak guards</li>
         <li>Source, MIT License and Open Source Certificate included</li>
       </ul>
 
       <ul class="link-pills reveal">
-        <li><a href="https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/download/v1.1.0/Key-View-v1.1.0-win-x64.zip" target="_blank" rel="noopener">Windows .zip (v1.1.0)</a></li>
-        <li><a href="https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/download/v1.1.0/Key-View-v1.1.0-linux-x64.tar.gz" target="_blank" rel="noopener">Linux .tar.gz (v1.1.0)</a></li>
-        <li><a href="https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/download/v1.1.0/keyview_1.1.0_amd64.deb" target="_blank" rel="noopener">Linux .deb (v1.1.0)</a></li>
+        <li><a href="https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/download/v1.2.0/Key-View-v1.2.0-win-x64.zip" target="_blank" rel="noopener">Windows .zip (v1.2.0)</a></li>
+        <li><a href="https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/download/v1.2.0/Key-View-v1.2.0-linux-x64.tar.gz" target="_blank" rel="noopener">Linux .tar.gz (v1.2.0)</a></li>
+        <li><a href="https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/download/v1.2.0/keyview_1.2.0_amd64.deb" target="_blank" rel="noopener">Linux .deb (v1.2.0)</a></li>
         <li><a href="https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases" target="_blank" rel="noopener">All releases</a></li>
         <li><a href="https://github.com/Ionity-Global-Pty-Ltd/Key-View" target="_blank" rel="noopener">GitHub repository</a></li>
         <li><a href="https://github.com/Ionity-Global-Pty-Ltd/Key-View/blob/main/OPEN-SOURCE-CERTIFICATE.md" target="_blank" rel="noopener">Open Source Certificate</a></li>

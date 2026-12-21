@@ -2,7 +2,7 @@
 # Runs from Windows (uses tar.exe + writes the .deb ar archive directly) or from Linux with pwsh.
 # ASCII only so Windows PowerShell 5.1 parses it cleanly.
 param(
-    [string]$Version = "1.1.0",
+    [string]$Version = "1.2.0",
     [string]$Runtime = "linux-x64",
     [string]$DebArch = "amd64"
 )

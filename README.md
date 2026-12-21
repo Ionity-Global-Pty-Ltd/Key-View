@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2ee6a6?style=flat-square" /></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-1.1.0--smart-00d2ff?style=flat-square" />
+  <img alt="Version" src="https://img.shields.io/badge/version-1.2.0--signal-00d2ff?style=flat-square" />
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-3366ff?style=flat-square&logo=windows" />
   <img alt=".NET" src="https://img.shields.io/badge/.NET-10-512BD4?style=flat-square&logo=dotnet" />
   <a href="OPEN-SOURCE-CERTIFICATE.md"><img alt="Open Source Certificate" src="https://img.shields.io/badge/Open%20Source-Certificate-9b7bff?style=flat-square" /></a>
@@ -56,6 +56,8 @@ its executable, config evidence and session state.
 | 📄 | **Environment files** — finds `.env`, `.env.*` and `*.env` project files and shows variable names + count only. Values are never stored or shown. |
 | 🪀 | **Throw & bounce** — grab the orb and throw it: it flies with your release velocity, bounces off the desktop edges with restitution and drag, then settles and remembers its spot. |
 | 🐧 | **Linux build & installer** — cross-platform Avalonia app, portable `tar.gz` with `install.sh` (`--user` supported), Debian/Ubuntu `.deb`, full hicolor icon pack (16–1024 px + scalable + symbolic) and a freedesktop `.desktop` launcher. |
+| 📜 | **Activity log** — persistent local log (`activity-log.jsonl`) of every sensed key, SSH key, certificate, .env file, CLI connector, localhost service and network state, with **status, description and uptime** (`DETECTED · CONNECTED · OPENED · CHANGED · DISCONNECTED · CLOSED · REMOVED · ONLINE · OFFLINE`). |
+| 🌐 | **Localhost services & network** — lists listening TCP services (Ollama, Vite, Node, PostgreSQL, Redis, SMB …) with **LOCALHOST vs EXPOSED** and **HTTP/TCP** chips, endpoint WHERE cards, and `net online/offline` status — works with or without network access. |
 | 🔵 | **Floating KEYS orb** — always-on-top, draggable orb showing the active key count and the AI key count. Position is remembered. Right-click for *Open · Rescan · About · Exit*. |
 | 🔑 | **Active environment keys** — scans Windows **User** (`HKCU\Environment`), **Machine** (`HKLM\...\Session Manager\Environment`) and **Session** (process) scopes. Shows scope, category, source, value length and a short SHA-256 fingerprint. |
 | 🤖 | **AI provider awareness** — recognises OpenAI, Azure OpenAI, Anthropic, Google Gemini / AI, DeepSeek, OpenRouter, Groq, Mistral AI, Cohere, Perplexity, xAI, Together, Fireworks, Replicate, Hugging Face, Voyage AI, Cerebras, DeepInfra, SambaNova, AI21, Jina, LangSmith and Pinecone keys. |
@@ -85,9 +87,9 @@ metadata; tokens are **never** read into results.
 
 **[⬇ Latest release on GitHub](https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/latest)**
 
-- `Key-View-v1.1.0-win-x64.zip` — portable, self-contained Windows x64 build. Unzip, run `KeyView.App.exe`.
-- `Key-View-v1.1.0-linux-x64.tar.gz` — Linux x64 portable build with `install.sh` / `uninstall.sh`, icon pack and `.desktop` launcher. Run `./install.sh` (or `./install.sh --user`), then launch **Key-View** from your menu or run `keyview`.
-- `keyview_1.1.0_amd64.deb` — Debian / Ubuntu installer (`sudo apt install ./keyview_1.1.0_amd64.deb`).
+- `Key-View-v1.2.0-win-x64.zip` — portable, self-contained Windows x64 build. Unzip, run `KeyView.App.exe`.
+- `Key-View-v1.2.0-linux-x64.tar.gz` — Linux x64 portable build with `install.sh` / `uninstall.sh`, icon pack and `.desktop` launcher. Run `./install.sh` (or `./install.sh --user`), then launch **Key-View** from your menu or run `keyview`.
+- `keyview_1.2.0_amd64.deb` — Debian / Ubuntu installer (`sudo apt install ./keyview_1.2.0_amd64.deb`).
 - `SHA256SUMS.txt` / `SHA256SUMS-linux.txt` — checksums for the release assets.
 - Source code is included in the repository and in GitHub's source archive for the tag.
 
@@ -97,7 +99,7 @@ rights, no .NET installation needed (self-contained build).
 ## Quick start (from source)
 
 ```powershell
-# Build everything + run the 59 unit tests
+# Build everything + run the 62 unit tests
 dotnet test Key-View.slnx -c Release
 
 # Run the app
@@ -124,7 +126,7 @@ dotnet run --project src\KeyView.App\KeyView.App.csproj -c Release
 .\tools\smoke-test.ps1
 ```
 
-Runs the 59 unit tests, the headless `--scan` JSON validation, the offline `--preview` render check
+Runs the 62 unit tests, the headless `--scan` JSON validation, the offline `--preview` render check
 (5 PNGs including the dropdown filter) and (optionally, `-Live`) a 3-second live launch check. The
 Avalonia Linux build is smoke-tested in CI on `ubuntu-latest` (`--version`, `--scan`, `dpkg-deb --info`).
 
@@ -167,7 +169,7 @@ Key-View/
 ├─ docs/                     release notes, Open Source Certificate (SVG)
 ├─ packaging/linux/          keyview.desktop, install.sh, uninstall.sh
 ├─ assets/icon-pack/hicolor/ Linux icon pack (16–1024 px PNG + scalable + symbolic SVG)
-├─ tests/KeyView.Core.Tests/ 59 xUnit tests (smart shape detection, env scopes, SSH, certs, .env, CLI, privacy)
+├─ tests/KeyView.Core.Tests/ 62 xUnit tests (smart shape detection, env scopes, SSH, certs, .env, CLI, privacy)
 ├─ tools/                    icon renderer, OG image generator, publish (Windows + Linux) + smoke-test scripts
 ├─ .github/workflows/        CI build/release + GitHub Pages deploy
 ├─ LICENSE                   MIT License
@@ -188,7 +190,7 @@ release downloads. Brand assets are sourced from `https://index.ionity.co.za/ass
 |---|---|
 | Product | Key-View by Ionity Global |
 | Description | Floating KEYS orb that shows active API / AI keys and CLI connectors on your machine, locally and privately. |
-| Version | 1.1.0 — "Smart Detection" |
+| Version | 1.2.0 — "Signal & Log" |
 | Company | Ionity Global (Pty) Ltd |
 | Author | Johan Wilhelm van Antwerp — Ionity Global |
 | Copyright | © 2018–2026 Antwerp Designs \| Ionity Global (Pty) Ltd. MIT Licensed. |
