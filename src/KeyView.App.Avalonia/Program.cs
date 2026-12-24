@@ -7,8 +7,8 @@ internal static class AppInfo
 {
     public const string Name = "Key-View";
     public const string Publisher = "Ionity Global (Pty) Ltd";
-    public const string Version = "1.2.0";
-    public const string Codename = "Signal & Log";
+    public const string Version = "1.3.0";
+    public const string Codename = "Shadow AI & Posture";
     public const string SiteUrl = "https://key-scan.ionity.co.za";
     public const string RepoUrl = "https://github.com/Ionity-Global-Pty-Ltd/Key-View";
     public const string CertificateUrl = RepoUrl + "/blob/main/OPEN-SOURCE-CERTIFICATE.md";
@@ -30,6 +30,27 @@ internal static class Program
         {
             var report = new KeyViewScanner().Scan();
             Console.WriteLine(KeyViewScanner.ToJson(report));
+            return 0;
+        }
+
+        if (args.Any(a => a.Equals("--mcp", StringComparison.OrdinalIgnoreCase)))
+        {
+            string? line;
+            while ((line = Console.In.ReadLine()) is not null)
+            {
+                var response = KeyView.Mcp.McpHandler.HandleLine(line, () => new KeyViewScanner().Scan());
+                if (response is not null) { Console.Out.WriteLine(response); Console.Out.Flush(); }
+            }
+            return 0;
+        }
+
+        var reportArg = Array.FindIndex(args, a => a.Equals("--report", StringComparison.OrdinalIgnoreCase));
+        if (reportArg >= 0)
+        {
+            var report = new KeyViewScanner().Scan();
+            var md = KeyView.Core.Reporting.ReportWriter.BuildMarkdown(report);
+            if (reportArg + 1 < args.Length) { var path = args[reportArg + 1]; File.WriteAllText(path, md); Console.WriteLine($"Report written to {path}"); }
+            else Console.WriteLine(md);
             return 0;
         }
 

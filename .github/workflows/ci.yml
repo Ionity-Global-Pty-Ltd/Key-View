@@ -23,7 +23,7 @@ jobs:
         with:
           dotnet-version: "10.0.x"
 
-      - name: Unit tests (62)
+      - name: Unit tests (67)
         run: dotnet test Key-View.slnx -c Release
 
       - name: Publish portable win-x64 build
@@ -35,9 +35,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "publish failed" }
           Copy-Item LICENSE, OPEN-SOURCE-CERTIFICATE.md, README.md -Destination dist\Key-View -Force
           New-Item -ItemType Directory -Force -Path dist\release | Out-Null
-          Compress-Archive -Path dist\Key-View\* -DestinationPath dist\release\Key-View-v1.2.0-win-x64.zip -Force
-          $hash = (Get-FileHash dist\release\Key-View-v1.2.0-win-x64.zip -Algorithm SHA256).Hash.ToLower()
-          "$hash  Key-View-v1.2.0-win-x64.zip" | Set-Content dist\release\SHA256SUMS.txt -Encoding ascii
+          Compress-Archive -Path dist\Key-View\* -DestinationPath dist\release\Key-View-v1.3.0-win-x64.zip -Force
+          $hash = (Get-FileHash dist\release\Key-View-v1.3.0-win-x64.zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  Key-View-v1.3.0-win-x64.zip" | Set-Content dist\release\SHA256SUMS.txt -Encoding ascii
 
       - name: Headless scan smoke test
         shell: pwsh
@@ -65,7 +65,7 @@ jobs:
         with:
           name: Key-View-win-x64
           path: |
-            dist/release/Key-View-v1.2.0-win-x64.zip
+            dist/release/Key-View-v1.3.0-win-x64.zip
             dist/release/SHA256SUMS.txt
 
   build-linux:
@@ -107,7 +107,7 @@ jobs:
           cp packaging/linux/install.sh packaging/linux/uninstall.sh packaging/linux/keyview.desktop "$STAGE/"
           cp -r assets/icon-pack/hicolor "$STAGE/icons/hicolor"
           chmod +x "$STAGE/install.sh" "$STAGE/uninstall.sh" "$STAGE/keyview"
-          tar -czf dist/linux/Key-View-v1.2.0-linux-x64.tar.gz -C "$STAGE" .
+          tar -czf dist/linux/Key-View-v1.3.0-linux-x64.tar.gz -C "$STAGE" .
           # Debian package
           D="dist/linux/deb"
           mkdir -p "$D/data/opt/keyview" "$D/data/usr/bin" "$D/data/usr/share/applications" "$D/data/usr/share/doc/keyview" "$D/control"
@@ -124,7 +124,7 @@ jobs:
           SIZE=$(du -sk "$D/data" | cut -f1)
           cat > "$D/control/control" <<EOF
           Package: keyview
-          Version: 1.2.0
+          Version: 1.3.0
           Section: utils
           Priority: optional
           Architecture: amd64
@@ -141,7 +141,7 @@ jobs:
           chmod +x "$D/control/postinst"
           (cd "$D/control" && tar -czf ../control.tar.gz .)
           (cd "$D/data" && tar -czf ../data.tar.gz .)
-          python3 - "$D" dist/linux/keyview_1.2.0_amd64.deb <<'PY'
+          python3 - "$D" dist/linux/keyview_1.3.0_amd64.deb <<'PY'
           import io, os, sys
           d, out = sys.argv[1], sys.argv[2]
           def ar_member(name, data):
@@ -153,17 +153,17 @@ jobs:
                    ar_member("data.tar.gz", open(os.path.join(d, "data.tar.gz"), "rb").read())]
           open(out, "wb").write(b"".join(parts))
           PY
-          dpkg-deb --info dist/linux/keyview_1.2.0_amd64.deb
-          dpkg-deb --contents dist/linux/keyview_1.2.0_amd64.deb | head -20
-          (cd dist/linux && sha256sum Key-View-v1.2.0-linux-x64.tar.gz keyview_1.2.0_amd64.deb > SHA256SUMS-linux.txt && cat SHA256SUMS-linux.txt)
+          dpkg-deb --info dist/linux/keyview_1.3.0_amd64.deb
+          dpkg-deb --contents dist/linux/keyview_1.3.0_amd64.deb | head -20
+          (cd dist/linux && sha256sum Key-View-v1.3.0-linux-x64.tar.gz keyview_1.3.0_amd64.deb > SHA256SUMS-linux.txt && cat SHA256SUMS-linux.txt)
 
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
         with:
           name: Key-View-linux-x64
           path: |
-            dist/linux/Key-View-v1.2.0-linux-x64.tar.gz
-            dist/linux/keyview_1.2.0_amd64.deb
+            dist/linux/Key-View-v1.3.0-linux-x64.tar.gz
+            dist/linux/keyview_1.3.0_amd64.deb
             dist/linux/SHA256SUMS-linux.txt
 
   release:
@@ -195,11 +195,11 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
-          NOTES="docs/RELEASE_NOTES_v1.2.0.md"
+          NOTES="docs/RELEASE_NOTES_v1.3.0.md"
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists (immutable releases cannot be overwritten) - nothing to upload."
           else
-            gh release create "$TAG" --title "Key-View $TAG — Signal & Log" --notes-file "$NOTES" \
-              dist/win/Key-View-v1.2.0-win-x64.zip dist/win/SHA256SUMS.txt \
-              dist/linux/Key-View-v1.2.0-linux-x64.tar.gz dist/linux/keyview_1.2.0_amd64.deb dist/linux/SHA256SUMS-linux.txt
+            gh release create "$TAG" --title "Key-View $TAG — Shadow AI & Posture" --notes-file "$NOTES" \
+              dist/win/Key-View-v1.3.0-win-x64.zip dist/win/SHA256SUMS.txt \
+              dist/linux/Key-View-v1.3.0-linux-x64.tar.gz dist/linux/keyview_1.3.0_amd64.deb dist/linux/SHA256SUMS-linux.txt
           fi

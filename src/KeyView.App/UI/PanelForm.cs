@@ -20,8 +20,8 @@ internal sealed class PanelForm : Form
     private const float Gap = 7f;
 
     private enum HitKind { None, Refresh, Close, ItemRow, CliRow, FooterLink, FilterButton, FilterOption }
-    private enum ItemKind { EnvKey, SshKey, Certificate, EnvFile, Service }
-    private enum KeyFilter { All, Environments, Ai, Ssh, Certificates, EnvFiles, Localhost, Cloud, DevOps, Payments, Messaging, Database }
+    private enum ItemKind { EnvKey, SshKey, Certificate, EnvFile, Service, AiTool }
+    private enum KeyFilter { All, Environments, Ai, Ssh, Certificates, EnvFiles, Localhost, AiFootprint, Cloud, DevOps, Payments, Messaging, Database }
 
     private static readonly (KeyFilter Filter, string Label)[] Filters =
     {
@@ -32,6 +32,7 @@ internal sealed class PanelForm : Form
         (KeyFilter.Certificates, "Certificates"),
         (KeyFilter.EnvFiles, "Env files"),
         (KeyFilter.Localhost, "Localhost services"),
+        (KeyFilter.AiFootprint, "AI footprint (Shadow AI)"),
         (KeyFilter.Cloud, "Cloud"),
         (KeyFilter.DevOps, "DevOps & tools"),
         (KeyFilter.Payments, "Payments"),
@@ -146,6 +147,7 @@ internal sealed class PanelForm : Form
             KeyFilterName.Ssh => KeyFilter.Ssh,
             KeyFilterName.Certificates => KeyFilter.Certificates,
             KeyFilterName.EnvFiles => KeyFilter.EnvFiles,
+            KeyFilterName.AiFootprint => KeyFilter.AiFootprint,
             _ => KeyFilter.All,
         };
         _filterOpen = openMenu;
@@ -153,7 +155,7 @@ internal sealed class PanelForm : Form
         Invalidate();
     }
 
-    public enum KeyFilterName { All, Environments, Ai, Ssh, Certificates, EnvFiles }
+    public enum KeyFilterName { All, Environments, Ai, Ssh, Certificates, EnvFiles, AiFootprint }
 
     public void ShowNear(Rectangle orbBounds)
     {
@@ -327,6 +329,7 @@ internal sealed class PanelForm : Form
             KeyFilter.Certificates => r.Certificates.Count,
             KeyFilter.EnvFiles => r.EnvironmentFiles.Count,
             KeyFilter.Localhost => r.Services.Count,
+            KeyFilter.AiFootprint => r.AiTools.Count(t => t.Present),
             KeyFilter.Cloud => r.Keys.Count(k => k.Category == KeyCategory.Cloud),
             KeyFilter.DevOps => r.Keys.Count(k => k.Category == KeyCategory.DevOps),
             KeyFilter.Payments => r.Keys.Count(k => k.Category == KeyCategory.Payments),
@@ -345,6 +348,7 @@ internal sealed class PanelForm : Form
         KeyFilter.Certificates => Theme.CertColor,
         KeyFilter.EnvFiles => Theme.EnvFileColor,
         KeyFilter.Localhost => Theme.Green,
+        KeyFilter.AiFootprint => Theme.Violet,
         KeyFilter.Cloud => Theme.CategoryColor(KeyCategory.Cloud),
         KeyFilter.DevOps => Theme.CategoryColor(KeyCategory.DevOps),
         KeyFilter.Payments => Theme.CategoryColor(KeyCategory.Payments),
@@ -423,6 +427,34 @@ internal sealed class PanelForm : Form
             }
         }
 
+        if (_filter == KeyFilter.AiFootprint)
+        {
+            for (int i = 0; i < r.AiTools.Count; i++)
+            {
+                var t = r.AiTools[i];
+                if (!t.Present) continue;
+                var cat = t.Category switch
+                {
+                    "Assistant CLI" => "CLI",
+                    "IDE / Agent" => "IDE",
+                    "Local runtime" => "RUNTIME",
+                    "Provider key" => "AI KEY",
+                    "AI service" => "SERVICE",
+                    _ => "AI",
+                };
+                var col = t.Category switch
+                {
+                    "Provider key" => Theme.Cyan,
+                    "Local runtime" => Theme.Green,
+                    "AI service" => Color.FromArgb(0x38, 0xBD, 0xF8),
+                    "IDE / Agent" => Theme.Pink,
+                    _ => Theme.Violet,
+                };
+                var chipB = t.Running ? "RUNNING" : "PRESENT";
+                list.Add(new Item(ItemKind.AiTool, i, t.Name, t.Detail, cat, chipB, col, col, t.Running ? Theme.Green : Theme.Muted));
+            }
+        }
+
         return list;
     }
 
@@ -441,6 +473,7 @@ internal sealed class PanelForm : Form
             KeyFilter.Certificates => "No certificates found in your store or common folders.",
             KeyFilter.EnvFiles => "No .env files found in common project folders.",
             KeyFilter.Localhost => "No listening localhost services found.",
+            KeyFilter.AiFootprint => "No AI tools, runtimes or provider keys detected.",
             KeyFilter.Ai => "No AI provider keys found in your environment.",
             KeyFilter.All or KeyFilter.Environments => "No active keys found in your environment.",
             _ => $"No {FilterLabel(f).ToLowerInvariant()} keys found in your environment.",
@@ -594,6 +627,119 @@ internal sealed class PanelForm : Form
             }
         }
 
+        // ---------------------------------------------------------- Posture & fixes
+        var posture = _report?.Posture;
+        DrawSectionHeader(g, w, ref y, "POSTURE & FIXES", posture is null ? "—" : $"{posture.Score}/100 · GRADE {posture.Grade}", posture is null ? Theme.Muted : GradeColor(posture.Grade));
+        if (posture is null)
+        {
+            DrawEmpty(g, new RectangleF(cardX, y, cardW, 48f), _scanning ? "Scoring posture…" : "No posture score yet.");
+            y += 48f + 12f;
+        }
+        else
+        {
+            var pcard = new RectangleF(cardX, y, cardW, 58f);
+            Theme.FillRoundGradient(g, pcard, 13f, Color.FromArgb(0x11, 0x1A, 0x30), Color.FromArgb(0x0B, 0x12, 0x24), Theme.Stroke, 1f);
+            var gcol = GradeColor(posture.Grade);
+            float gcx = pcard.X + 34f, gcy = pcard.Y + 29f;
+            using (var gb = new SolidBrush(Theme.Alpha(gcol, 34))) g.FillEllipse(gb, gcx - 21f, gcy - 21f, 42f, 42f);
+            using (var gp = new Pen(gcol, 2.4f)) g.DrawEllipse(gp, gcx - 21f, gcy - 21f, 42f, 42f);
+            var gradeFont = Theme.Ui(20f, FontStyle.Bold);
+            Theme.TextCentered(g, posture.Grade, gradeFont, gcol, new RectangleF(gcx - 21f, gcy - 21f, 42f, 42f));
+            var headFont = Theme.Ui(12.2f, FontStyle.Bold);
+            Theme.Text(g, $"{posture.Score}/100 · {posture.Headline}", headFont, Theme.Ink, pcard.X + 66f, pcard.Y + 11f);
+            var subFont = Theme.Ui(10.2f);
+            string psub = posture.Findings.Count == 0 ? "No risks found — clean machine." : $"{posture.Findings.Count} finding(s) · {posture.Recommendations.Count} recommended fix(es)";
+            Theme.Text(g, Theme.Ellipsize(g, psub, subFont, pcard.Right - 14f - (pcard.X + 66f)), subFont, Theme.Muted, pcard.X + 66f, pcard.Y + 32f);
+            y += 58f + 7f;
+
+            int shown = 0;
+            foreach (var pf in posture.Findings)
+            {
+                if (shown >= 4) break;
+                shown++;
+                var row = new RectangleF(cardX, y, cardW, 43f);
+                Theme.FillRound(g, row, 11f, Theme.Card, Theme.Stroke, 1f);
+                var sevCol = pf.Severity == "high" ? Theme.Pink : pf.Severity == "medium" ? Theme.Amber : Theme.Cyan;
+                using (var db = new SolidBrush(sevCol)) g.FillEllipse(db, row.X + 13f, row.Y + 17.5f, 8f, 8f);
+                var df = Theme.Ui(8.8f, FontStyle.Bold);
+                {
+                    string ded = pf.Deduction > 0 ? $"-{pf.Deduction}" : "INFO";
+                    float dw = Theme.Measure(g, ded, df) + 14f;
+                    var dr = new RectangleF(row.Right - 10f - dw, row.Y + 12.5f, dw, 18f);
+                    Theme.FillRound(g, dr, 9f, Theme.Alpha(sevCol, 24), Theme.Alpha(sevCol, 90), 1f);
+                    Theme.TextCentered(g, ded, df, sevCol, dr);
+                    float tx2 = row.X + 30f, maxW = dr.X - 8f - tx2;
+                    var tf = Theme.Ui(11.3f, FontStyle.Bold);
+                    var sf = Theme.Ui(10.0f);
+                    Theme.Text(g, Theme.Ellipsize(g, pf.Title, tf, maxW), tf, Theme.Ink, tx2, row.Y + 6f);
+                    Theme.Text(g, Theme.Ellipsize(g, pf.Detail, sf, maxW), sf, Theme.Muted, tx2, row.Y + 22f);
+                }
+                y += 43f + 6f;
+            }
+            int fixesShown = 0;
+            foreach (var fix in posture.Recommendations)
+            {
+                if (fixesShown >= 2) break;
+                fixesShown++;
+                var row = new RectangleF(cardX, y, cardW, 30f);
+                Theme.FillRound(g, row, 9f, Color.FromArgb(0x0D, 0x1A, 0x2C), Theme.Alpha(Theme.Cyan, 50), 1f);
+                var ff = Theme.Ui(8.8f, FontStyle.Bold);
+                {
+                    var fr = new RectangleF(row.X + 8f, row.Y + 6.5f, 30f, 17f);
+                    Theme.FillRound(g, fr, 8.5f, Theme.Alpha(Theme.Cyan, 26), Theme.Alpha(Theme.Cyan, 90), 1f);
+                    Theme.TextCentered(g, "FIX", ff, Theme.Cyan, fr);
+                }
+                var fixFont = Theme.Ui(10.2f);
+                Theme.Text(g, Theme.Ellipsize(g, fix, fixFont, row.Width - 50f), fixFont, Color.FromArgb(0xC3, 0xD2, 0xE9), row.X + 44f, row.Y + 8f);
+                y += 30f + 5f;
+            }
+            y += 8f;
+        }
+
+        // ---------------------------------------------------------- AI footprint (Shadow AI)
+        var aiPresent = new List<AiToolFinding>();
+        if (_report is not null) foreach (var t in _report.AiTools) if (t.Present) aiPresent.Add(t);
+        if (aiPresent.Count > 0)
+        {
+            DrawSectionHeader(g, w, ref y, "AI FOOTPRINT · SHADOW AI", $"{aiPresent.Count} FOUND", Theme.Violet);
+            foreach (var t in aiPresent)
+            {
+                var row = new RectangleF(cardX, y, cardW, 43f);
+                Theme.FillRound(g, row, 11f, Theme.Card, Theme.Stroke, 1f);
+                var col = t.Category == "Provider key" ? Theme.Cyan : t.Category == "Local runtime" ? Theme.Green : t.Category == "AI service" ? Color.FromArgb(0x38, 0xBD, 0xF8) : t.Category == "IDE / Agent" ? Theme.Pink : Theme.Violet;
+                using (var db = new SolidBrush(col)) g.FillEllipse(db, row.X + 13f, row.Y + 17.5f, 8f, 8f);
+                string cat = t.Category switch
+                {
+                    "Assistant CLI" => "CLI",
+                    "IDE / Agent" => "IDE",
+                    "Local runtime" => "RUNTIME",
+                    "Provider key" => "AI KEY",
+                    "AI service" => "SERVICE",
+                    _ => "AI",
+                };
+                var cf = Theme.Ui(8.8f, FontStyle.Bold);
+                {
+                    string stLabel = t.Running ? "RUNNING" : "PRESENT";
+                    Color stCol = t.Running ? Theme.Green : Theme.Muted;
+                    float sw = Theme.Measure(g, stLabel, cf) + 14f;
+                    var sr = new RectangleF(row.Right - 10f - sw, row.Y + 12.5f, sw, 18f);
+                    Theme.FillRound(g, sr, 9f, Theme.Alpha(stCol, 24), Theme.Alpha(stCol, 90), 1f);
+                    Theme.TextCentered(g, stLabel, cf, stCol, sr);
+                    float cw = Theme.Measure(g, cat, cf) + 14f;
+                    var cr = new RectangleF(sr.X - 6f - cw, row.Y + 12.5f, cw, 18f);
+                    Theme.FillRound(g, cr, 9f, Theme.Alpha(col, 24), Theme.Alpha(col, 90), 1f);
+                    Theme.TextCentered(g, cat, cf, col, cr);
+                    float tx2 = row.X + 30f, maxW = cr.X - 8f - tx2;
+                    var tf = Theme.Ui(11.3f, FontStyle.Bold);
+                    var sf = Theme.Ui(10.0f);
+                    Theme.Text(g, Theme.Ellipsize(g, t.Name, tf, maxW), tf, Theme.Ink, tx2, row.Y + 6f);
+                    Theme.Text(g, Theme.Ellipsize(g, t.Detail, sf, maxW), sf, Theme.Muted, tx2, row.Y + 22f);
+                }
+                y += 43f + 6f;
+            }
+            y += 8f;
+        }
+
         // ---------------------------------------------------------- Activity log
         var events = _report?.ActivityLog ?? Array.Empty<ActivityEvent>();
         DrawSectionHeader(g, w, ref y, "ACTIVITY LOG", events.Count == 0 ? "EMPTY" : $"{events.Count} RECENT · PERSISTED", Theme.Cyan);
@@ -733,7 +879,12 @@ internal sealed class PanelForm : Form
             Color statusColor;
             if (_scanning) { statusText = "Smart scanning local environment…"; statusColor = Theme.Cyan; }
             else if (_error is not null) { statusText = _error; statusColor = Theme.Pink; }
-            else if (_report is not null) { statusText = $"Smart scan {_report.ScannedAt:HH:mm:ss} · net {(_report.NetworkAvailable ? "online" : "offline")} · 100% local · values never shown"; statusColor = Theme.Dim; }
+            else if (_report is not null)
+            {
+                var pos = _report.Posture;
+                statusText = $"Scan {_report.ScannedAt:HH:mm:ss} · Posture {(pos is null ? "—" : $"{pos.Score}/100 {pos.Grade}")} · net {(_report.NetworkAvailable ? "online" : "offline")} · 100% local";
+                statusColor = Theme.Dim;
+            }
             else { statusText = "Waiting for first scan"; statusColor = Theme.Dim; }
             Theme.Text(g, Theme.Ellipsize(g, statusText, status, avail), status, statusColor, tx, hero.Y + 83f);
         }
@@ -851,6 +1002,8 @@ internal sealed class PanelForm : Form
                 return DrawCertDetail(g, r.Certificates[it.SourceIndex], x, y, width);
             case ItemKind.Service:
                 return DrawServiceDetail(g, r.Services[it.SourceIndex], r.NetworkAvailable, x, y, width);
+            case ItemKind.AiTool:
+                return DrawAiToolDetail(g, r.AiTools[it.SourceIndex], x, y, width);
             default:
                 return DrawEnvFileDetail(g, r.EnvironmentFiles[it.SourceIndex], x, y, width);
         }
@@ -947,6 +1100,21 @@ internal sealed class PanelForm : Form
         return h;
     }
 
+    private static float DrawAiToolDetail(Graphics g, AiToolFinding t, float x, float y, float width)
+    {
+        const float h = 108f;
+        var det = new RectangleF(x, y, width, h);
+        DrawDetailCard(g, det);
+        float cx = det.X + 14f, cy = det.Y + 28f, right = det.Right - 12f;
+        DrawKeyValue(g, cx, cy, right, "Type", t.Category, mono: false); cy += 17f;
+        DrawKeyValue(g, cx, cy, right, "Location", t.Path ?? "—", mono: true); cy += 17f;
+        DrawKeyValue(g, cx, cy, right, "Status", t.Running ? "Running — listening on localhost" : "Present — installed / configured", mono: false); cy += 17f;
+        DrawKeyValue(g, cx, cy, right, "Detail", t.Detail, mono: false); cy += 17f;
+        var note = Theme.Ui(9.5f);
+        Theme.Text(g, "Shadow-AI discovery is offline: PATH + local folders only. No requests sent.", note, Theme.Dim, cx, cy);
+        return h;
+    }
+
     private static string FormatUptime(long seconds)
     {
         if (seconds < 60) return "now";
@@ -954,6 +1122,14 @@ internal sealed class PanelForm : Form
         if (seconds < 86400) return $"{seconds / 3600}h {(seconds % 3600) / 60}m";
         return $"{seconds / 86400}d {(seconds % 86400) / 3600}h";
     }
+
+    private static Color GradeColor(string grade) => grade switch
+    {
+        "A" => Theme.Green,
+        "B" => Theme.Cyan,
+        "C" => Theme.Amber,
+        _ => Theme.Pink,
+    };
 
     private static Color EventColor(string kind, bool active)
     {

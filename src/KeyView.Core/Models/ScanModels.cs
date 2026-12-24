@@ -99,6 +99,32 @@ public sealed record ActivityEvent(
     long UptimeSeconds,
     bool Active);
 
+/// <summary>An AI coding assistant, local AI runtime, provider key or AI service found on the machine (Shadow AI footprint).</summary>
+public sealed record AiToolFinding(
+    string Id,
+    string Name,
+    string Category,
+    bool Present,
+    bool Running,
+    string? Path,
+    string Detail);
+
+/// <summary>One posture rule finding (risk / hygiene) with its score deduction.</summary>
+public sealed record PostureFinding(
+    string Rule,
+    string Severity,
+    int Deduction,
+    string Title,
+    string Detail);
+
+/// <summary>Overall security & hygiene posture for the machine (0–100 score, A–F grade, findings and fixes).</summary>
+public sealed record PostureReport(
+    int Score,
+    string Grade,
+    string Headline,
+    IReadOnlyList<PostureFinding> Findings,
+    IReadOnlyList<string> Recommendations);
+
 /// <summary>A command-line AI / cloud connector detected on the machine.</summary>
 public sealed record CliConnector(
     string Id,
@@ -123,7 +149,11 @@ public sealed record ScanReport(
     public IReadOnlyList<EnvironmentFileFinding> EnvironmentFiles { get; init; } = Array.Empty<EnvironmentFileFinding>();
     public IReadOnlyList<LocalServiceFinding> Services { get; init; } = Array.Empty<LocalServiceFinding>();
     public IReadOnlyList<ActivityEvent> ActivityLog { get; init; } = Array.Empty<ActivityEvent>();
+    public IReadOnlyList<AiToolFinding> AiTools { get; init; } = Array.Empty<AiToolFinding>();
+    public PostureReport? Posture { get; init; }
     public bool NetworkAvailable { get; init; } = true;
+
+    public int AiToolCount => AiTools.Count(t => t.Present);
 
     public int ActiveKeyCount => Keys.Count;
     public int AiKeyCount => Keys.Count(k => k.Category == KeyCategory.Ai);

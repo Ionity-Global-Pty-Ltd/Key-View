@@ -41,8 +41,16 @@ public sealed class KeyViewScanner
             Services = services,
             NetworkAvailable = serviceScanner.HasNetworkAccess,
         };
-        var log = SafeScan(() => _activity.Apply(report, now), Array.Empty<ActivityEvent>());
-        return report with { ActivityLog = log };
+
+        // Trending additions: Shadow-AI footprint + security/hygiene posture score
+        var aiTools = SafeScan(() => new AiFootprintScanner(_env).Scan(report), Array.Empty<AiToolFinding>());
+        var reportWithAi = report with { AiTools = aiTools };
+        PostureReport? posture = null;
+        try { posture = PostureEvaluator.Evaluate(reportWithAi, now); } catch { posture = null; }
+        var reportWithPosture = reportWithAi with { Posture = posture };
+
+        var log = SafeScan(() => _activity.Apply(reportWithPosture, now), Array.Empty<ActivityEvent>());
+        return reportWithPosture with { ActivityLog = log };
     }
 
     private static IReadOnlyList<T> SafeScan<T>(Func<IReadOnlyList<T>> scan, IReadOnlyList<T> fallback)

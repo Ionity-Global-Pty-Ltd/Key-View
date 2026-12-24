@@ -29,6 +29,8 @@ internal static class PreviewRenderer
         RenderForm(panel, Path.Combine(outputDir, "panel-detail.png"));
         panel.SetFilterForPreview(PanelForm.KeyFilterName.All, openMenu: true);
         RenderForm(panel, Path.Combine(outputDir, "panel-filter.png"));
+        panel.SetFilterForPreview(PanelForm.KeyFilterName.AiFootprint, openMenu: false);
+        RenderForm(panel, Path.Combine(outputDir, "panel-ai.png"));
         panel.CloseForExit();
 
         var about = new AboutForm { TopMost = false, StartPosition = FormStartPosition.Manual, Location = new Point(-4000, -4000) };
@@ -115,7 +117,15 @@ internal static class PreviewRenderer
             new(now.AddMinutes(-7), "NET", "ONLINE", "Network access", "online", "Network interface available — localhost services work with or without it", 7200, true),
         };
 
-        return new ScanReport(now, keys, connectors)
+        var aiTools = new List<AiToolFinding>
+        {
+            new("claude-code", "Claude Code", "Assistant CLI", true, false, @"C:\Users\you\.local\bin\claude.exe", "Anthropic Claude Code terminal assistant"),
+            new("cursor", "Cursor", "IDE / Agent", true, false, @"C:\Users\you\.cursor", "Cursor AI code editor"),
+            new("ollama", "Ollama", "Local runtime", true, true, @"C:\Users\you\AppData\Local\Programs\Ollama\ollama.exe", "Local AI runtime — models: llama3:8b, qwen2.5-coder:7b"),
+            new("key:OPENAI_API_KEY", "Key · OpenAI", "Provider key", true, false, "HKCU\\Environment", "OPENAI_API_KEY · User scope · fingerprint a1b2c3d4"),
+        };
+
+        var baseReport = new ScanReport(now, keys, connectors)
         {
             SshKeys = sshKeys,
             Certificates = certs,
@@ -123,6 +133,9 @@ internal static class PreviewRenderer
             Services = services,
             NetworkAvailable = true,
             ActivityLog = log,
+            AiTools = aiTools,
         };
+        var posture = PostureEvaluator.Evaluate(baseReport, now);
+        return baseReport with { Posture = posture };
     }
 }

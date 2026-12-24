@@ -1,9 +1,9 @@
 # Key-View by Ionity Global — Proof of Concept (POC)
 
-**Version:** 1.2.0 "Signal & Log"  
+**Version:** 1.3.0 "Shadow AI & Posture"  
 **Live site:** <https://key-view.ionity.co.za> (alias: <https://key-scan.ionity.co.za>)  
 **Repository:** <https://github.com/Ionity-Global-Pty-Ltd/Key-View>  
-**Release:** <https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/tag/v1.2.0>  
+**Release:** <https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/tag/v1.3.0>  
 **License:** MIT · Open Source Certificate `IONITY-OSS-KV-2026-001`
 
 ---
@@ -12,13 +12,13 @@
 
 | # | Hypothesis | Proven by |
 |---|---|---|
-| 1 | A single small desktop utility can show **every active credential on a machine** (API/AI keys, SSH keys, certificates, `.env` files) without ever exposing a secret value. | `KeyView.Core` scanners return metadata only (name, scope, length, fingerprint); 62 unit tests include leak guards asserting serialized output never contains fixture secrets. |
+| 1 | A single small desktop utility can show **every active credential on a machine** (API/AI keys, SSH keys, certificates, `.env` files) without ever exposing a secret value. | `KeyView.Core` scanners return metadata only (name, scope, length, fingerprint); 67 unit tests include leak guards asserting serialized output never contains fixture secrets. |
 | 2 | **Smart detection** can recognise secrets by *value shape*, not just variable names. | `SmartSecretDetector` recognises OpenAI/Anthropic/Stripe/GitHub/GitLab/Slack/Discord/AWS/Google/Twilio/Groq/HF/Replicate/npm/SendGrid/PyPI/DigitalOcean/Shopify/Square/age tokens, JWTs, PEM blocks, webhooks and credentialed connection strings. |
 | 3 | A **floating KEYS orb** can stay on top of the desktop, be dragged and **thrown so it bounces**, and open a clean panel on click. | `OrbForm` (WinForms) and `OrbControl` (Avalonia) implement throw velocity, drag, edge bounce (restitution 0.74) and position persistence in `%LOCALAPPDATA%\KeyView\state.json`. |
 | 4 | CLI connectors can be detected **offline** (no commands executed, no network). | `CliScanner` checks executable presence on `PATH` and reads local session/config evidence for 18 tools (GitHub CLI, Git, Firebase, gcloud, Azure, AWS, Docker, npm, OpenCode, Claude Code, Ollama, kubectl, Terraform, Vercel, Netlify, Wrangler, Supabase, Stripe). |
 | 5 | Localhost services and network state can be shown **with or without internet access**. | `LocalServiceScanner` reads the OS listening-socket table (no traffic sent), classifies 30+ ports and flags Loopback vs Exposed; hero status shows `net online/offline`. |
 | 6 | Every sensed item can be tracked in a **persistent activity log** with status, description and uptime. | `ActivityLogService` writes `activity-state.json` + `activity-log.jsonl` under `%LOCALAPPDATA%\KeyView` and emits `DETECTED · CONNECTED · OPENED · CHANGED · DISCONNECTED · CLOSED · REMOVED · ONLINE · OFFLINE`. |
-| 7 | One codebase can ship **Windows and Linux** builds with proper installers, icon pack and `.desktop` entry. | Windows self-contained zip + Linux `Key-View-v1.2.0-linux-x64.tar.gz` (with `install.sh`/`uninstall.sh`) + `keyview_1.2.0_amd64.deb`; CI builds & smoke-tests both on `windows-latest` and `ubuntu-latest`. |
+| 7 | One codebase can ship **Windows and Linux** builds with proper installers, icon pack and `.desktop` entry. | Windows self-contained zip + Linux `Key-View-v1.3.0-linux-x64.tar.gz` (with `install.sh`/`uninstall.sh`) + `keyview_1.3.0_amd64.deb`; CI builds & smoke-tests both on `windows-latest` and `ubuntu-latest`. |
 | 8 | The whole thing can be **open source, auditable and publicly released**. | MIT licence, public repo, sealed Open Source Certificate, GitHub release with checksums, CI green. |
 
 ---
@@ -43,14 +43,14 @@
 
 | Check | Result |
 |---|---|
-| `dotnet test Key-View.slnx -c Release` | **62 passed, 0 failed** |
+| `dotnet test Key-View.slnx -c Release` | **67 passed, 0 failed** |
 | Windows `KeyView.App.exe --scan` | exit 0; JSON has `keys`, `sshKeys`, `certificates`, `environmentFiles`, `services`, `networkAvailable`, `activityLog`, `connectors`; **no `value` field** |
 | Windows `KeyView.App.exe --preview <dir>` | renders 5 PNGs: `orb.png`, `panel-keys.png`, `panel-detail.png`, `panel-filter.png`, `about.png` |
 | Windows live launch | alive, responding (~66 MB working set) |
 | Linux `keyview --version` / `--scan` | verified in CI on `ubuntu-latest` |
 | Linux `.deb` | `dpkg-deb --info` / `--contents` verified in CI |
 | Live site | `https://key-view.ionity.co.za` → 200 OK (Cloudflare Worker `keyview-edge` → GitHub Pages) |
-| Live product card | `https://ionity.co.za/software/#keyview` → Key-View 1.2.0 "Signal & Log" |
+| Live product card | `https://ionity.co.za/software/#keyview` → Key-View 1.3.0 "Shadow AI & Posture" |
 | Sample scan on the build machine | 1 active env key, 2 SSH keys, 5 certificates, 0 .env files, several localhost services, 8/12 CLI connectors active |
 
 ---
@@ -58,7 +58,7 @@
 ## 4. 5-minute demo script
 
 1. **Open the live site:** <https://key-view.ionity.co.za> — show the floating orb hero, features, dropdown filter preview and downloads.
-2. **Run the app (Windows):** unzip `Key-View-v1.2.0-win-x64.zip`, run `KeyView.App.exe`.
+2. **Run the app (Windows):** unzip `Key-View-v1.3.0-win-x64.zip`, run `KeyView.App.exe`.
    - Orb appears bottom-right showing the active count + AI count.
    - **Drag it slowly → moves.** **Flick it → it flies and bounces off the desktop edges, then settles.**
    - **Click the orb** → panel opens: hero totals, `KEYS & CREDENTIALS` list with chips, `CLI CONNECTORS`, `ACTIVITY LOG`.
@@ -66,7 +66,7 @@
 4. **Click any row** → WHERE card expands (location / fingerprint / issuer / endpoint; never a secret value).
 5. **Click a CLI connector** → executable, evidence path, status text, detail note.
 6. **Scroll to ACTIVITY LOG** → see `CONNECTED · GitHub CLI`, `DETECTED · …`, `OPENED · localhost:…`, `NET · ONLINE` with descriptions and uptime chips.
-7. **Linux:** `sudo apt install ./keyview_1.2.0_amd64.deb` → launch **Key-View** from the menu (icon + `.desktop` entry installed via the hicolor icon pack).
+7. **Linux:** `sudo apt install ./keyview_1.3.0_amd64.deb` → launch **Key-View** from the menu (icon + `.desktop` entry installed via the hicolor icon pack).
 8. **Prove privacy:** `KeyView.App.exe --scan | Select-String '"value"'` → no matches.
 
 ---

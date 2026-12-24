@@ -15,9 +15,37 @@ internal static class Program
 
         if (args.Any(a => a.Equals("--scan", StringComparison.OrdinalIgnoreCase)))
         {
-            // Headless smoke-test entry point: prints the metadata-only ScanReport as JSON. No secret values.
+            // Headless entry point: prints the metadata-only ScanReport as JSON. No secret values.
             var report = new KeyViewScanner().Scan();
             Console.WriteLine(KeyViewScanner.ToJson(report));
+            return 0;
+        }
+
+        if (args.Any(a => a.Equals("--mcp", StringComparison.OrdinalIgnoreCase)))
+        {
+            // MCP server over stdio (JSON-RPC lines) — lets AI agents query Key-View metadata safely.
+            string? line;
+            while ((line = Console.In.ReadLine()) is not null)
+            {
+                var response = KeyView.Mcp.McpHandler.HandleLine(line, () => new KeyViewScanner().Scan());
+                if (response is not null) { Console.Out.WriteLine(response); Console.Out.Flush(); }
+            }
+            return 0;
+        }
+
+        var reportIdx = Array.FindIndex(args, a => a.Equals("--report", StringComparison.OrdinalIgnoreCase));
+        if (reportIdx >= 0)
+        {
+            // Writes a sanitised Markdown posture / audit report and exits.
+            var report = new KeyViewScanner().Scan();
+            var md = KeyView.Core.Reporting.ReportWriter.BuildMarkdown(report);
+            if (reportIdx + 1 < args.Length)
+            {
+                var path = args[reportIdx + 1];
+                File.WriteAllText(path, md);
+                Console.WriteLine($"Report written to {path}");
+            }
+            else Console.WriteLine(md);
             return 0;
         }
 

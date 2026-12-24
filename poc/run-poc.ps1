@@ -73,7 +73,7 @@ Check "Scan exit code 0" ($scan.ExitCode -eq 0) ("exit " + $scan.ExitCode)
 $noValueField = -not ($scan.StdOut -match '"value"\s*:')
 Check "No secret value field in JSON" $noValueField "metadata only"
 $report = $scan.StdOut | ConvertFrom-Json
-foreach ($section in @('keys', 'sshKeys', 'certificates', 'environmentFiles', 'services', 'connectors', 'activityLog')) {
+foreach ($section in @('keys', 'sshKeys', 'certificates', 'environmentFiles', 'services', 'connectors', 'activityLog', 'aiTools', 'posture')) {
     $prop = $report.PSObject.Properties[$section]
     Check ("JSON section '" + $section + "'") ($null -ne $prop -and $null -ne $prop.Value) ("items: " + @($prop.Value).Count)
 }
@@ -90,7 +90,7 @@ Write-Host ""
 Write-Host "STEP 3 - Preview renders (--preview)" -ForegroundColor White
 $prev = Invoke-Captured -File $exe -Arguments ("--preview `"" + $outDir + "`"") -TimeoutMs 40000
 Check "Preview exit code 0" ($prev.ExitCode -eq 0) ("exit " + $prev.ExitCode)
-foreach ($img in @('orb.png', 'panel-keys.png', 'panel-detail.png', 'panel-filter.png', 'about.png')) {
+foreach ($img in @('orb.png', 'panel-keys.png', 'panel-detail.png', 'panel-filter.png', 'panel-ai.png', 'about.png')) {
     $p = Join-Path $outDir $img
     $exists = (Test-Path $p) -and ((Get-Item $p).Length -gt 5000)
     $size = if (Test-Path $p) { (Get-Item $p).Length } else { 0 }

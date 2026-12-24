@@ -2,7 +2,7 @@
 
 **Certificate ID:** `IONITY-OSS-KV-2026-001`  
 **Project:** Key-View by Ionity Global  
-**Version:** 1.2.0 — "Signal & Log" (first released as 1.0.0 "First Smoke Test")  
+**Version:** 1.3.0 — "Shadow AI & Posture" (first released as 1.0.0 "First Smoke Test")  
 **Issued:** 21 December 2026  
 **Issuer:** Ionity Global (Pty) Ltd / Antwerp Designs  
 **SPDX-License-Identifier:** `MIT`

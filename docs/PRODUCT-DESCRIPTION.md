@@ -1,7 +1,7 @@
 # Key-View by Ionity Global — Product Description
 
 **Product:** Key-View by Ionity Global  
-**Version:** 1.2.0 — "Signal & Log"  
+**Version:** 1.3.0 — "Shadow AI & Posture"  
 **Company:** Ionity Global (Pty) Ltd · Author: Johan Wilhelm van Antwerp  
 **License:** MIT (open source) · Open Source Certificate `IONITY-OSS-KV-2026-001`  
 **Platforms:** Windows 10/11 x64 · Linux x64  
@@ -96,9 +96,9 @@ Click any row to expand a location card: registry hive / scope / value length + 
 ### 🌍 Platforms & installers
 | Platform | Package | Notes |
 |---|---|---|
-| Windows 10 (build 19041+) / 11 x64 | `Key-View-v1.2.0-win-x64.zip` | Portable, self-contained single `.exe` — no installer, no admin, no .NET install needed |
-| Linux x64 (Debian/Ubuntu) | `keyview_1.2.0_amd64.deb` | Installs `/opt/keyview`, `/usr/bin/keyview`, `/usr/share/applications/keyview.desktop`, `/usr/share/icons/hicolor/...` |
-| Linux x64 (any distro) | `Key-View-v1.2.0-linux-x64.tar.gz` | Portable self-contained binary + `install.sh` (`--user` / `--system` / `--uninstall`) + icon pack + `.desktop` |
+| Windows 10 (build 19041+) / 11 x64 | `Key-View-v1.3.0-win-x64.zip` | Portable, self-contained single `.exe` — no installer, no admin, no .NET install needed |
+| Linux x64 (Debian/Ubuntu) | `keyview_1.3.0_amd64.deb` | Installs `/opt/keyview`, `/usr/bin/keyview`, `/usr/share/applications/keyview.desktop`, `/usr/share/icons/hicolor/...` |
+| Linux x64 (any distro) | `Key-View-v1.3.0-linux-x64.tar.gz` | Portable self-contained binary + `install.sh` (`--user` / `--system` / `--uninstall`) + icon pack + `.desktop` |
 
 ---
 
@@ -132,20 +132,20 @@ Click any row to expand a location card: registry hive / scope / value length + 
 | Windows UI | WinForms custom-painted (OrbForm, PanelForm, AboutForm) |
 | Linux UI | Avalonia 11.3 (OrbWindow, PanelWindow, AboutWindow) |
 | Core library | `KeyView.Core` (net10.0) shared by both UIs and tests |
-| Tests | 62 xUnit tests — smart shape detection, env scopes, SSH, certificates, .env files, localhost classification, activity-log lifecycle/uptime, secret-leak guards |
+| Tests | 67 xUnit tests — smart shape detection, env scopes, SSH, certificates, .env files, localhost classification, activity-log lifecycle/uptime, secret-leak guards |
 | CLI switches | `--version`, `--scan` (metadata-only JSON), `--preview <dir>` (5 PNG renders) |
 | Scan time | ~0.3–2.5 s depending on folder depth (runs in background every 30 s) |
 | State | `%LOCALAPPDATA%\KeyView\` on Windows, `~/.local/share/KeyView/` on Linux |
 | License | MIT |
-| Version | 1.2.0 — "Signal & Log" |
+| Version | 1.3.0 — "Shadow AI & Posture" |
 
 ---
 
 ## 7. Download & links
 
-- **Windows:** [Key-View-v1.2.0-win-x64.zip](https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/download/v1.2.0/Key-View-v1.2.0-win-x64.zip)
-- **Linux `.deb`:** [keyview_1.2.0_amd64.deb](https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/download/v1.2.0/keyview_1.2.0_amd64.deb)
-- **Linux `.tar.gz`:** [Key-View-v1.2.0-linux-x64.tar.gz](https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/download/v1.2.0/Key-View-v1.2.0-linux-x64.tar.gz)
+- **Windows:** [Key-View-v1.3.0-win-x64.zip](https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/download/v1.3.0/Key-View-v1.3.0-win-x64.zip)
+- **Linux `.deb`:** [keyview_1.3.0_amd64.deb](https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/download/v1.3.0/keyview_1.3.0_amd64.deb)
+- **Linux `.tar.gz`:** [Key-View-v1.3.0-linux-x64.tar.gz](https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/download/v1.3.0/Key-View-v1.3.0-linux-x64.tar.gz)
 - **Checksums:** `SHA256SUMS.txt`, `SHA256SUMS-linux.txt`
 - **Website:** <https://key-view.ionity.co.za> · alias <https://key-scan.ionity.co.za>
 - **Product page:** <https://ionity.co.za/software/#keyview>
@@ -159,7 +159,7 @@ Click any row to expand a location card: registry hive / scope / value length + 
 
 | Version | Codename | Highlights |
 |---|---|---|
-| 1.2.0 | Signal & Log | Persistent activity log (status/description/uptime), localhost services + network availability, cache-busted site & new product banner |
+| 1.3.0 | Shadow AI & Posture | Persistent activity log (status/description/uptime), localhost services + network availability, cache-busted site & new product banner |
 | 1.1.0 | Smart Detection | Value-shape detection, SSH keys, certificates, .env files, dropdown filter, throw-and-bounce orb, Linux Avalonia app + `.deb`/`tar.gz` installer, hicolor icon pack + `.desktop` |
 | 1.0.0 | First Smoke Test | Floating KEYS orb, active env key scanner, 18 CLI connectors, MIT + Open Source Certificate, static site |
 
