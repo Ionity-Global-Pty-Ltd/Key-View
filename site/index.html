@@ -78,7 +78,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=1.3.2" />
+  <link rel="stylesheet" href="styles.css?v=1.3.3" />
 </head>
 <body>
   <a class="skip" href="#features">Skip to content</a>
@@ -106,6 +106,46 @@
     </nav>
 
     <div class="hero-center" id="heroStage">
+      <div class="hero-key-emblem" aria-hidden="true">
+        <span class="key-halo"></span>
+        <svg class="key-3d-svg" viewBox="0 0 120 120" width="84" height="84" role="presentation">
+          <defs>
+            <radialGradient id="kOrb" cx="38%" cy="32%" r="72%">
+              <stop offset="0%" stop-color="#22427a"/>
+              <stop offset="55%" stop-color="#0b152c"/>
+              <stop offset="100%" stop-color="#040710"/>
+            </radialGradient>
+            <linearGradient id="kRing" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#3366ff"/>
+              <stop offset="50%" stop-color="#00d2ff"/>
+              <stop offset="100%" stop-color="#9b7bff"/>
+            </linearGradient>
+            <linearGradient id="kMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="45%" stop-color="#9fe7ff"/>
+              <stop offset="100%" stop-color="#00b8ff"/>
+            </linearGradient>
+            <filter id="kGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="2.4" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <circle cx="60" cy="60" r="54" fill="url(#kOrb)" stroke="url(#kRing)" stroke-width="3"/>
+          <ellipse cx="60" cy="60" rx="46" ry="18" fill="none" stroke="url(#kRing)" stroke-width="1.6" opacity="0.55" transform="rotate(28 60 60)"/>
+          <ellipse cx="60" cy="60" rx="46" ry="18" fill="none" stroke="#9b7bff" stroke-width="1.4" opacity="0.45" transform="rotate(-28 60 60)"/>
+          <ellipse cx="47" cy="34" rx="18" ry="8" fill="#ffffff" opacity="0.14" transform="rotate(-24 47 34)"/>
+          <!-- 3D diagonal luminous Key icon -->
+          <g filter="url(#kGlow)" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="44" cy="74" r="14" fill="none" stroke="url(#kMetal)" stroke-width="5.2"/>
+            <circle cx="44" cy="74" r="5" fill="#00d2ff" opacity="0.85"/>
+            <path d="M54.5 63.5 L83 35" stroke="url(#kMetal)" stroke-width="5.2"/>
+            <path d="M74 44 L82 52" stroke="url(#kMetal)" stroke-width="4.6"/>
+            <path d="M66 52 L72.5 58.5" stroke="url(#kMetal)" stroke-width="4.6"/>
+          </g>
+          <circle cx="99" cy="39" r="3.4" fill="#00d2ff"/>
+          <circle cx="22" cy="83" r="2.8" fill="#9b7bff"/>
+        </svg>
+      </div>
       <h1 class="title">Your keys, <span class="accent">at a glance</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></h1>
       <p class="hero-sub">Active API &amp; AI keys, SSH keys, certificates, localhost services, Shadow-AI tools and CLI connectors — scored locally, never shown.</p>
 

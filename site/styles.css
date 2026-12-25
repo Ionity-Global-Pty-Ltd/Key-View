@@ -245,6 +245,36 @@ strong, b { font-weight: 500; color: var(--ink); }
 }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 
+/* Floating 3D Key emblem in hero */
+.hero-key-emblem {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+  transform: translateZ(42px);
+  animation: keyFloat 5.2s ease-in-out infinite;
+}
+.hero-key-emblem .key-halo {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 210, 255, 0.36) 0%, rgba(51, 102, 255, 0.16) 45%, transparent 72%);
+  filter: blur(12px);
+  pointer-events: none;
+}
+.hero-key-emblem .key-3d-svg {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 18px rgba(0, 210, 255, 0.35));
+}
+@keyframes keyFloat {
+  0%, 100% { transform: translateZ(42px) translateY(0px); }
+  50% { transform: translateZ(42px) translateY(-7px); }
+}
+
 /* Headline with subtle Ionity glare & outline */
 .title {
   margin: 0;
@@ -529,6 +559,7 @@ strong, b { font-weight: 500; color: var(--ink); }
   .lockup .wordmark { height: 20px; }
   .lockup .product { font-size: 8.5px; letter-spacing: 1.8px; }
   .hero { padding: calc(76px + var(--safe-t)) 16px calc(84px + var(--safe-b)); }
+  .hero-key-emblem, .hero-key-emblem .key-3d-svg { width: 68px; height: 68px; }
   .title { font-size: clamp(30px, 8.8vw, 42px); letter-spacing: -0.9px; }
   .hero-sub { font-size: 14.5px; }
   .pills { gap: 6px; }
