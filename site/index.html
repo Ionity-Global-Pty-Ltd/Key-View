@@ -78,7 +78,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=1.3.4" />
+  <link rel="stylesheet" href="styles.css?v=1.3.5" />
 </head>
 <body>
   <a class="skip" href="#features">Skip to content</a>
@@ -100,6 +100,7 @@
 
     <nav class="top-links" aria-label="Primary">
       <a href="#features">Features</a>
+      <a href="#mcp">MCP</a>
       <a href="#security">Privacy</a>
       <a href="#preview">Preview</a>
       <a href="#download">Download</a>
@@ -117,8 +118,8 @@
 
       <ul class="pills" aria-label="Quick navigation">
         <li><a href="#features">Keys · SSH · Certs</a></li>
-        <li><a href="#features">Posture · Shadow AI</a></li>
-        <li><a href="#preview">Localhost · Log</a></li>
+        <li><a href="#toolkit">Posture · Neuromathway</a></li>
+        <li><a href="#mcp">MCP · 8 tools</a></li>
         <li><a class="hl" href="#security"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3.2v5.3c0 4.6-3.4 8.2-8 9.5-4.6-1.3-8-4.9-8-9.5V6.2z"/><path d="M9 12l2.2 2.2L15 10"/></svg> 100% Local · MIT</a></li>
       </ul>
 
@@ -188,6 +189,74 @@
       </div>
     </section>
 
+    <section class="lp-sec" id="toolkit">
+      <h2 class="reveal">More than an orb — <b>a full toolkit</b></h2>
+      <p class="lp-lead reveal">Build for daily engineering, security reviews, CI checks and AI agent workflows.</p>
+
+      <div class="lp-grid">
+        <article class="reveal tilt-3d">
+          <svg class="lp-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9zM12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+          <h3>Neuromathway GAT</h3>
+          <p>Static Neuro-Symbolic engine combining symbolic rules, vector similarity and 1-hop Graph Attention to rank the highest-risk keys, ports and Shadow-AI tools.</p>
+        </article>
+        <article class="reveal tilt-3d">
+          <svg class="lp-ic b" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="2.5"/></svg>
+          <h3>MCP server (8 tools)</h3>
+          <p><code>--mcp</code> exposes metadata-only JSON-RPC tools for Claude, OpenCode and Ionity Fusion: scan, posture, localhost, AI footprint, CLI connectors, activity log, neuromathway and SFT export.</p>
+        </article>
+        <article class="reveal tilt-3d">
+          <svg class="lp-ic g" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M9.5 12h5M9.5 15.5h5"/></svg>
+          <h3>Audit report (--report)</h3>
+          <p>One command writes a sanitised Markdown report with posture findings, fixes, AI footprint, credentials, services, CLI connectors and the activity log.</p>
+        </article>
+        <article class="reveal tilt-3d">
+          <svg class="lp-ic v" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3.2v5.3c0 4.6-3.4 8.2-8 9.5-4.6-1.3-8-4.9-8-9.5V6.2z"/><path d="M9 12l2.2 2.2L15 10"/></svg>
+          <h3>POPIA de-identified SFT</h3>
+          <p><code>--export-sft</code> strips emails, SA IDs, phones, IPs, paths and tokens before writing JSONL pairs for LoRA/QLoRA distillation into a separate raw ML store.</p>
+        </article>
+        <article class="reveal tilt-3d">
+          <svg class="lp-ic a" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/></svg>
+          <h3>Throw &amp; bounce orb</h3>
+          <p>Flick the orb and it flies with release velocity, rebounds off every desktop edge with restitution and drag, then remembers its resting spot.</p>
+        </article>
+        <article class="reveal tilt-3d">
+          <svg class="lp-ic p" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 9v4M12 16h.01"/></svg>
+          <h3>Clean activity history</h3>
+          <p>Persistent JSONL log with uptime and descriptions for every connection, opened localhost port, removed key and network change.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="lp-sec lp-alt" id="mcp">
+      <h2 class="reveal">Connect your agents <b>via MCP</b></h2>
+      <p class="lp-lead reveal">Key-View speaks Model Context Protocol over stdio locally — and the edge relay is available for metadata-only queries.</p>
+
+      <div class="mcp-panel reveal tilt-3d">
+        <div class="mcp-left">
+          <h3>Local stdio MCP server</h3>
+          <ul class="ticks mcp-ticks">
+            <li>Runs locally — no port, no cloud, no API key needed</li>
+            <li>Tools return metadata only: names, scopes, lengths and fingerprints — never secret values</li>
+            <li>Works with Claude Code, OpenCode, Ionity Fusion and any MCP-compatible client</li>
+          </ul>
+          <p class="mcp-note">Registered tools: <code>keyview_scan</code> · <code>keyview_posture</code> · <code>keyview_localhost</code> · <code>keyview_ai_footprint</code> · <code>keyview_cli_connectors</code> · <code>keyview_activity_log</code> · <code>keyview_neuromathway</code> · <code>keyview_export_sft</code></p>
+        </div>
+        <div class="mcp-right">
+          <div class="mcp-code" aria-label="MCP client configuration example">
+            <div class="mcp-code-bar"><span></span><span></span><span></span><em>mcp.json</em></div>
+            <pre><code>{
+  "mcpServers": {
+    "key-view": {
+      "command": "C:\\Program Files\\Key-View\\KeyView.App.exe",
+      "args": ["--mcp"]
+    }
+  }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="lp-sec" id="security">
       <h2 class="reveal">Privacy you can <b>verify in code</b></h2>
       <p class="lp-lead reveal">Zero telemetry, zero accounts, POPIA-safe de-identification and MIT open source.</p>
@@ -243,6 +312,14 @@
       <h2 class="reveal">Get <b>Key-View 1.3.0</b></h2>
       <p class="lp-lead reveal">Self-contained builds for Windows and Linux — unzip and run, or install the Debian package.</p>
 
+      <div class="release-pills reveal">
+        <span><b>v1.3.0</b> Latest</span>
+        <span><b>70</b> unit tests</span>
+        <span><b>2</b> platforms</span>
+        <span><b>MIT</b> open source</span>
+        <span><b>0</b> telemetry</span>
+      </div>
+
       <div class="cta-row reveal">
         <a class="cta-main" href="https://github.com/Ionity-Global-Pty-Ltd/Key-View/releases/download/v1.3.0/Key-View-v1.3.0-win-x64.zip" target="_blank" rel="noopener">
           <span class="orb-badge"><img src="assets/branding/keyview-orb-64.png?v=1.3.0" width="30" height="30" alt="" /></span>
@@ -287,6 +364,6 @@
     <p>© 2018–2026 Antwerp Designs | Ionity Global (Pty) Ltd · Building Tomorrow, Today. Proudly South African.</p>
   </footer>
 
-  <script src="app.js?v=1.3.4" defer></script>
+  <script src="app.js?v=1.3.5" defer></script>
 </body>
 </html>

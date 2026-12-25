@@ -269,30 +269,36 @@
     }
   })();
 
-  // ------------------------------------------------------------ Antigravity particle field
+  // ------------------------------------------------------------ Antigravity particle field (upgraded: bokeh dust, star-shards, constellation links, cursor force)
   var canvas = document.getElementById("field");
   if (!canvas || !canvas.getContext) return;
   var ctx = canvas.getContext("2d");
   if (!ctx) return;
 
-  var COLORS = ["#00d2ff", "#4f8cff", "#9b7bff", "#2ee6a6", "#ffb454", "#ff5c8a", "#9fe7ff"];
+  var COLORS = ["#00d2ff", "#4f8cff", "#9b7bff", "#2ee6a6", "#ffb454", "#ff5c8a", "#9fe7ff", "#ffffff"];
   var w = 0, h = 0, parts = [], raf = 0;
+  var mouse = { x: -9999, y: -9999, active: false };
 
   function makeParticle(initial) {
-    var vertical = Math.random() < 0.3;
+    var kind = Math.random();
+    // 62% short antigravity streaks, 24% bokeh dust circles, 14% tiny twinkling star shards
+    var type = kind < 0.62 ? "streak" : (kind < 0.86 ? "bokeh" : "star");
+    var vertical = Math.random() < 0.32;
     return {
+      type: type,
       x: Math.random() * w,
-      y: initial ? Math.random() * h : h + 12 + Math.random() * 28,
-      len: 5 + Math.random() * 9,
-      th: 1 + Math.random() * 1.1,
+      y: initial ? Math.random() * h : h + 14 + Math.random() * 40,
+      len: type === "streak" ? 6 + Math.random() * 12 : (type === "star" ? 3 + Math.random() * 5 : 0),
+      r: type === "bokeh" ? 1.6 + Math.random() * 4.2 : type === "star" ? 1.2 + Math.random() * 1.6 : 1 + Math.random() * 1.1,
       color: COLORS[Math.floor(Math.random() * COLORS.length)],
-      angle: vertical ? (Math.random() < 0.5 ? 0.12 : -0.12) : Math.PI / 2 + (Math.random() - 0.5) * 0.5,
-      vx: (Math.random() - 0.4) * 0.15,
-      vy: -(0.04 + Math.random() * 0.18),
-      rot: (Math.random() - 0.5) * 0.003,
-      alpha: 0.22 + Math.random() * 0.45,
+      angle: vertical ? (Math.random() < 0.5 ? 0.12 : -0.12) : Math.PI / 2 + (Math.random() - 0.5) * 0.55,
+      vx: (Math.random() - 0.42) * 0.2,
+      vy: -(0.05 + Math.random() * 0.28) * (type === "bokeh" ? 0.55 : 1.15),
+      rot: (Math.random() - 0.5) * 0.004,
+      alpha: type === "bokeh" ? 0.10 + Math.random() * 0.16 : (0.28 + Math.random() * 0.55),
       tw: Math.random() * Math.PI * 2,
-      tws: 0.009 + Math.random() * 0.016
+      tws: 0.009 + Math.random() * 0.022,
+      pulse: Math.random() < 0.09
     };
   }
 
@@ -304,13 +310,14 @@
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var count = Math.round(Math.max(32, Math.min(120, (w * h) / 14500)));
+    var count = Math.round(Math.max(46, Math.min(170, (w * h) / 11500)));
     parts = [];
     for (var i = 0; i < count; i++) parts.push(makeParticle(true));
   }
 
   function draw() {
     ctx.clearRect(0, 0, w, h);
+    var streaks = [];
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i];
       if (!reduce) {
@@ -318,25 +325,93 @@
         p.y += p.vy;
         p.angle += p.rot;
         p.tw += p.tws;
-        if (p.y < -24) { p.y = h + 14; p.x = Math.random() * w; }
-        if (p.x < -30) p.x = w + 20; else if (p.x > w + 30) p.x = -20;
+        if (mouse.active) {
+          var mdx = p.x - mouse.x, mdy = p.y - mouse.y, md2 = mdx * mdx + mdy * mdy, mr = 160;
+          if (md2 < mr * mr && md2 > 1) {
+            var md = Math.sqrt(md2), f = (1 - md / mr) * 0.9;
+            p.x += (mdx / md) * f * 1.4;
+            p.y += (mdy / md) * f * 1.4;
+          }
+        }
+        if (p.y < -30) { p.y = h + 16; p.x = Math.random() * w; }
+        if (p.x < -34) p.x = w + 22; else if (p.x > w + 34) p.x = -22;
       }
-      var a = p.alpha * (0.62 + 0.38 * Math.sin(p.tw));
+      var a = p.alpha * (0.6 + 0.4 * Math.sin(p.tw));
+      if (p.pulse) a *= 0.85 + 0.35 * Math.max(0, Math.sin(p.tw * 0.45));
       if (a <= 0.02) continue;
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.angle);
-      ctx.globalAlpha = a;
-      ctx.strokeStyle = p.color;
-      ctx.lineWidth = p.th;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(-p.len / 2, 0);
-      ctx.lineTo(p.len / 2, 0);
-      ctx.stroke();
-      ctx.restore();
+
+      if (p.type === "bokeh") {
+        var gr = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 2.2);
+        gr.addColorStop(0, hexA(p.color, a * 0.9));
+        gr.addColorStop(0.45, hexA(p.color, a * 0.35));
+        gr.addColorStop(1, hexA(p.color, 0));
+        ctx.fillStyle = gr;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.type === "star") {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.globalAlpha = Math.min(1, a + 0.15);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -p.r * 2.6);
+        ctx.lineTo(p.r * 0.9, 0);
+        ctx.lineTo(0, p.r * 2.6);
+        ctx.lineTo(-p.r * 0.9, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        streaks.push(p);
+      } else {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.globalAlpha = Math.min(1, a);
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = p.r;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-p.len / 2, 0);
+        ctx.lineTo(p.len / 2, 0);
+        ctx.stroke();
+        ctx.restore();
+        if (streaks.length < 34) streaks.push(p);
+      }
+    }
+    // Subtle constellation web between nearby bright particles
+    if (streaks.length > 1) {
+      ctx.lineWidth = 0.6;
+      for (var i2 = 0; i2 < streaks.length; i2++) {
+        var a2 = streaks[i2];
+        for (var j2 = i2 + 1; j2 < streaks.length; j2++) {
+          var b2 = streaks[j2], dx = a2.x - b2.x, dy = a2.y - b2.y, d2 = dx * dx + dy * dy, linkR = 96;
+          if (d2 < linkR * linkR) {
+            var la = (1 - Math.sqrt(d2) / linkR) * 0.16;
+            ctx.strokeStyle = "rgba(0,210,255," + la.toFixed(3) + ")";
+            ctx.beginPath();
+            ctx.moveTo(a2.x, a2.y);
+            ctx.lineTo(b2.x, b2.y);
+            ctx.stroke();
+          }
+        }
+      }
     }
   }
+
+  function hexA(hex, alpha) {
+    var n = parseInt(hex.slice(1), 16);
+    return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + Math.max(0, Math.min(1, alpha)).toFixed(3) + ")";
+  }
+
+  canvas.parentElement.addEventListener("pointermove", function (e) {
+    var r = canvas.getBoundingClientRect();
+    mouse.x = e.clientX - r.left;
+    mouse.y = e.clientY - r.top;
+    mouse.active = true;
+  }, { passive: true });
+  canvas.parentElement.addEventListener("pointerleave", function () { mouse.active = false; });
 
   function loop() { draw(); raf = requestAnimationFrame(loop); }
   resize();
