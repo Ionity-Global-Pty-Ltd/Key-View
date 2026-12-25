@@ -35,7 +35,12 @@ body {
   font-family: var(--font);
   font-weight: 400;
   color: var(--ink);
-  background: var(--bg);
+  background:
+    radial-gradient(960px 540px at 14% 26%, rgba(51, 102, 255, 0.12), transparent 65%),
+    radial-gradient(860px 520px at 88% 68%, rgba(0, 210, 255, 0.10), transparent 65%),
+    radial-gradient(760px 480px at 50% 96%, rgba(155, 123, 255, 0.08), transparent 65%),
+    var(--bg);
+  background-attachment: fixed;
   line-height: 1.58;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -98,19 +103,80 @@ strong, b { font-weight: 500; color: var(--ink); }
   height: 100%;
   display: block;
   pointer-events: none;
+  z-index: 1;
+}
+
+/* Layered Ionity obsidian-sapphire hero backdrop */
+.hero-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
   z-index: 0;
+  overflow: hidden;
+}
+.hero-nebula {
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(62% 48% at 50% 42%, rgba(0, 150, 255, 0.26), rgba(30, 64, 175, 0.14) 44%, transparent 72%),
+    radial-gradient(42% 36% at 18% 22%, rgba(51, 102, 255, 0.22), transparent 65%),
+    radial-gradient(44% 38% at 84% 24%, rgba(0, 210, 255, 0.18), transparent 64%),
+    radial-gradient(46% 36% at 72% 84%, rgba(155, 123, 255, 0.16), transparent 68%),
+    linear-gradient(180deg, #060b18 0%, #071226 52%, #050811 100%);
+}
+.hero-rings {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(860px, 125vw);
+  height: min(860px, 125vw);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 29.6%, rgba(0, 210, 255, 0.18) 30%, transparent 30.6%),
+    radial-gradient(circle, transparent 43.6%, rgba(79, 140, 255, 0.16) 44%, transparent 44.6%),
+    radial-gradient(circle, transparent 58.6%, rgba(155, 123, 255, 0.13) 59%, transparent 59.6%),
+    radial-gradient(circle, transparent 71.6%, rgba(0, 210, 255, 0.08) 72%, transparent 72.5%);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hero-rings::before {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 18%, rgba(0, 210, 255, 0.42) 30%, transparent 42% 68%, rgba(155, 123, 255, 0.34) 80%, transparent 92%);
+  -webkit-mask: radial-gradient(circle, transparent 67.5%, #000 68% 69.2%, transparent 69.8%);
+  mask: radial-gradient(circle, transparent 67.5%, #000 68% 69.2%, transparent 69.8%);
+  animation: orbitSweep 22s linear infinite;
+}
+@keyframes orbitSweep { to { transform: rotate(360deg); } }
+.hero-floor {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  bottom: -14%;
+  height: 54%;
+  background-image:
+    linear-gradient(rgba(0, 210, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 210, 255, 0.22) 1px, transparent 1px);
+  background-size: 56px 56px;
+  transform: perspective(560px) rotateX(68deg);
+  transform-origin: center top;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 38%, rgba(0, 0, 0, 0.95) 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 38%, rgba(0, 0, 0, 0.95) 100%);
+  opacity: 0.52;
 }
 
 .hero-glow {
   position: absolute;
   left: 50%;
-  top: 38%;
-  width: min(640px, 92vw);
-  height: 250px;
+  top: 40%;
+  width: min(680px, 92vw);
+  height: 280px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(0, 210, 255, 0.20), rgba(51, 102, 255, 0.14) 52%, rgba(155, 123, 255, 0.06) 72%, rgba(0, 0, 0, 0));
-  filter: blur(34px);
+  background: radial-gradient(closest-side, rgba(0, 210, 255, 0.26), rgba(51, 102, 255, 0.18) 52%, rgba(155, 123, 255, 0.08) 72%, rgba(0, 0, 0, 0));
+  filter: blur(36px);
   pointer-events: none;
   z-index: 1;
   animation: glow 6s ease-in-out infinite;

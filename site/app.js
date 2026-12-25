@@ -47,15 +47,18 @@
   if (!reduce && finePointer) {
     var hero = document.getElementById("top");
     var stage = document.getElementById("heroStage");
+    var rings = document.getElementById("heroRings");
     if (hero && stage) {
       hero.addEventListener("pointermove", function (e) {
         var r = hero.getBoundingClientRect();
         var nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
         var ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
         stage.style.transform = "rotateX(" + (-ny * 4.5).toFixed(2) + "deg) rotateY(" + (nx * 5.5).toFixed(2) + "deg)";
+        if (rings) rings.style.transform = "translate(calc(-50% + " + (-nx * 18).toFixed(1) + "px), calc(-50% + " + (-ny * 14).toFixed(1) + "px))";
       }, { passive: true });
       hero.addEventListener("pointerleave", function () {
         stage.style.transform = "";
+        if (rings) rings.style.transform = "";
       });
     }
 
