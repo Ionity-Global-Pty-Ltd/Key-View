@@ -31,6 +31,8 @@ public static class McpHandler
         ("keyview_ai_footprint", "Return the Shadow-AI footprint: AI assistants/IDEs, local runtimes with models, provider keys and AI services."),
         ("keyview_cli_connectors", "List CLI connectors detected on this machine with active/signed-in state (offline evidence)."),
         ("keyview_activity_log", "Return recent activity log events with status, description and uptime."),
+        ("keyview_neuromathway", "Run the Static Neuro-Symbolic Neuromathway engine (Symbolic + Vector + 1-hop GAT) to rank top credential/service/AI-footprint attention insights."),
+        ("keyview_export_sft", "Export POPIA de-identified JSONL training pairs for SFT/LoRA distillation into the separate ml-raw-deidentified store (no PII, no secrets)."),
     };
 
     /// <summary>Handle one JSON-RPC line. Returns the JSON response line, or null for notifications.</summary>
@@ -100,6 +102,8 @@ public static class McpHandler
                                 "keyview_ai_footprint" => JsonSerializer.Serialize(new { count = report.AiToolCount, tools = report.AiTools }, JsonOpts),
                                 "keyview_cli_connectors" => JsonSerializer.Serialize(new { active = report.ActiveConnectorCount, installed = report.InstalledConnectorCount, connectors = report.Connectors }, JsonOpts),
                                 "keyview_activity_log" => JsonSerializer.Serialize(new { events = report.ActivityLog }, JsonOpts),
+                                "keyview_neuromathway" => JsonSerializer.Serialize(KeyView.Core.Intelligence.NeuromathwayEngine.Analyze(report), JsonOpts),
+                                "keyview_export_sft" => SerializeSftExport(report),
                                 _ => "{}",
                             };
                             return ToolResult(id, payload, isError: false);
@@ -113,6 +117,12 @@ public static class McpHandler
                 return Error(id, -32603, "Internal error: " + ex.Message);
             }
         }
+    }
+
+    private static string SerializeSftExport(KeyView.Core.Models.ScanReport report)
+    {
+        var (filePath, count) = KeyView.Core.Intelligence.NeuromathwayEngine.ExportDeidentifiedSftDataset(report);
+        return JsonSerializer.Serialize(new { exported = true, filePath, recordCount = count, governance = KeyView.Core.Intelligence.PopiaDeidentifier.GovernanceNote }, JsonOpts);
     }
 
     private static string Result(JsonElement? id, JsonNode result)

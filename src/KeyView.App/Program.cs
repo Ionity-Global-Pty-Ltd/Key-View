@@ -49,6 +49,16 @@ internal static class Program
             return 0;
         }
 
+        var sftIdx = Array.FindIndex(args, a => a.Equals("--export-sft", StringComparison.OrdinalIgnoreCase));
+        if (sftIdx >= 0)
+        {
+            var report = new KeyViewScanner().Scan();
+            var dir = sftIdx + 1 < args.Length ? args[sftIdx + 1] : null;
+            var (path, count) = KeyView.Core.Intelligence.NeuromathwayEngine.ExportDeidentifiedSftDataset(report, dir);
+            Console.WriteLine($"Exported {count} POPIA de-identified SFT/LoRA records to {path}");
+            return 0;
+        }
+
         ApplicationConfiguration.Initialize();
 
         var previewIndex = Array.FindIndex(args, a => a.Equals("--preview", StringComparison.OrdinalIgnoreCase));
